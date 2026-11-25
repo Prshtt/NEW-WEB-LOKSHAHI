@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="mr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>लोकशाही LIVE NEWS | Lokshahi Live News</title>
+    <meta name="description" content="लोकशाही LIVE NEWS - महाराष्ट्राचे अग्रगण्य मराठी व इंग्रजी डिजिटल वृत्तपत्र. Lokshahilivenews.com" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <script>
+      // Single Page App universal refresh rescue without losing route on partitioned/disabled sessionStorage
+      (function() {
+        var path = window.location.pathname || '/';
+        var search = window.location.search || '';
+        var hash = window.location.hash || '';
+        if (path === '/' || path === '/index.html' || path === '/404.html') {
+          return;
+        }
+        var targetRoute = path + search + hash;
+        try {
+          sessionStorage.setItem('lokshahi_redirect_path', targetRoute);
+        } catch (e) {}
+        window.location.replace('/?__route=' + encodeURIComponent(targetRoute));
+      })();
+    </script>
+  </head>
+  <body style="font-family:sans-serif; background:#ffffff; color:#0737A5; display:flex; align-items:center; justify-content:center; height:100vh; margin:0;">
+    <div style="text-align:center; padding: 20px;">
+      <img src="/logo.png" alt="Lokshahi Live News" style="max-height:80px; margin-bottom:16px;" onerror="this.style.display='none'" />
+      <h2 style="margin:0 0 8px 0; font-size:22px;">लोकशाही LIVE NEWS</h2>
+      <p style="color:#64748b; font-size:14px; margin-bottom:16px;">पृष्ठ उघडत आहे, कृपया प्रतीक्षा करा...</p>
+      <a href="/" style="display:inline-block; padding:10px 18px; background:#0737A5; color:#ffffff; text-decoration:none; border-radius:8px; font-size:13px; font-weight:bold;">मुख्यपृष्ठावर जा (Go to Home)</a>
+    </div>
+  </body>
+</html>

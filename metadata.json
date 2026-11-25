@@ -1,0 +1,8 @@
+{
+  "name": "Lokshahi Live News",
+  "description": "लोकशाही LIVE NEWS - महाराष्ट्राचे अग्रगण्य मराठी व इंग्रजी डिजिटल वृत्तपत्र. Lokshahilivenews.com - लोकशाहीचा आवाज, जनतेचा विश्वास!",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,138 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+html {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+/* Rich Text Formatting Styles for Admin Editor and Reader Article View */
+.rich-text-content h1,
+.article-rendered-content h1 {
+  font-size: 1.875rem;
+  font-weight: 800;
+  line-height: 1.25;
+  margin-top: 1.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.rich-text-content h2,
+.article-rendered-content h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.3;
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+  color: #0737A5;
+}
+
+:where(.dark) .rich-text-content h2,
+:where(.dark) .article-rendered-content h2 {
+  color: #60a5fa;
+}
+
+.rich-text-content h3,
+.article-rendered-content h3 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.4;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.rich-text-content h4,
+.article-rendered-content h4 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  margin-top: 0.75rem;
+  margin-bottom: 0.25rem;
+}
+
+.rich-text-content p,
+.article-rendered-content p {
+  margin-bottom: 1rem;
+  line-height: 1.8;
+}
+
+.rich-text-content ul,
+.article-rendered-content ul {
+  list-style-type: disc;
+  padding-left: 1.5rem;
+  margin-top: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.rich-text-content ol,
+.article-rendered-content ol {
+  list-style-type: decimal;
+  padding-left: 1.5rem;
+  margin-top: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.rich-text-content li,
+.article-rendered-content li {
+  margin-bottom: 0.35rem;
+  line-height: 1.6;
+}
+
+.rich-text-content blockquote,
+.article-rendered-content blockquote {
+  border-left: 4px solid #ED1018;
+  padding-left: 1rem;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+  margin: 1.25rem 0;
+  font-style: italic;
+  background-color: rgba(237, 16, 24, 0.05);
+  border-radius: 0 0.5rem 0.5rem 0;
+}
+
+:where(.dark) .rich-text-content blockquote,
+:where(.dark) .article-rendered-content blockquote {
+  background-color: rgba(237, 16, 24, 0.12);
+}
+
+.rich-text-content mark,
+.article-rendered-content mark {
+  background-color: #fef08a;
+  color: #1e293b;
+  padding: 0.15rem 0.35rem;
+  border-radius: 0.25rem;
+}
+
+:where(.dark) .rich-text-content mark,
+:where(.dark) .article-rendered-content mark {
+  background-color: #facc15;
+  color: #0f172a;
+}
+
+.rich-text-content a,
+.article-rendered-content a {
+  color: #0737A5;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 500;
+}
+
+:where(.dark) .rich-text-content a,
+:where(.dark) .article-rendered-content a {
+  color: #60a5fa;
+}
+
+.rich-text-content hr,
+.article-rendered-content hr {
+  margin: 1.5rem 0;
+  border-top: 1px solid #cbd5e1;
+}
+
+:where(.dark) .rich-text-content hr,
+:where(.dark) .article-rendered-content hr {
+  border-top: 1px solid #334155;
+}
+

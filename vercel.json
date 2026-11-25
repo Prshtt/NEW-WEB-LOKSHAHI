@@ -1,0 +1,84 @@
+{
+  "version": 2,
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "headers": [
+    {
+      "source": "/api/(news|admin|categories|ads|settings|health|newsletter|upload).*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, no-cache, must-revalidate, proxy-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/index.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    }
+  ],
+  "functions": {
+    "api/article-ssr.ts": {
+      "includeFiles": "dist/index.html"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index?__path=/$1"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/index?__path=/sitemap.xml"
+    },
+    {
+      "source": "/robots.txt",
+      "destination": "/api/index?__path=/robots.txt"
+    },
+    {
+      "source": "/article/:slug",
+      "destination": "/api/article-ssr?slug=:slug"
+    },
+    {
+      "source": "/article/:slug/",
+      "destination": "/api/article-ssr?slug=:slug"
+    },
+    {
+      "source": "/category/:slug",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/category/:slug/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/batmya-vibhag",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/video-news",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/((?!api/|uploads/|assets/|logo\\.png|favicon|robots\\.txt|sitemap\\.xml).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

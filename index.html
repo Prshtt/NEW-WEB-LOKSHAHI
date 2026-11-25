@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="mr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- META_TAGS_START -->
+    <title>Lokshahi Live News | लोकशाही LIVE NEWS - लोकशाहीचा आवाज, जनतेचा विश्वास!</title>
+    <meta name="description" content="लोकशाही LIVE NEWS - महाराष्ट्राचे अग्रगण्य मराठी व इंग्रजी डिजिटल वृत्तपत्र. Lokshahilivenews.com - बातमी सत्याची, भूमिका जनतेची!" />
+    <link rel="canonical" href="https://www.lokshahilivenews.com" />
+    
+    <!-- Open Graph / WhatsApp / Facebook Share Metadata -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Lokshahi Live News" />
+    <meta property="og:title" content="Lokshahi Live News | लोकशाही LIVE NEWS - लोकशाहीचा आवाज, जनतेचा विश्वास!" />
+    <meta property="og:description" content="लोकशाही LIVE NEWS - महाराष्ट्राचे अग्रगण्य मराठी व इंग्रजी डिजिटल वृत्तपत्र. Lokshahilivenews.com - बातमी सत्याची, भूमिका जनतेची!" />
+    <meta property="og:image" content="https://www.lokshahilivenews.com/logo.png" />
+    <meta property="og:image:secure_url" content="https://www.lokshahilivenews.com/logo.png" />
+    <meta property="og:image:alt" content="Lokshahi Live News Official Logo" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:url" content="https://www.lokshahilivenews.com" />
+    <meta property="og:locale" content="mr_IN" />
+    <meta property="og:locale:alternate" content="en_IN" />
+    
+    <!-- Twitter / X Metadata -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Lokshahi Live News | लोकशाही LIVE NEWS" />
+    <meta name="twitter:description" content="लोकशाही LIVE NEWS - बातमी सत्याची, भूमिका जनतेची!" />
+    <meta name="twitter:image" content="https://www.lokshahilivenews.com/logo.png" />
+    <!-- META_TAGS_END -->
+    
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  </head>
+  <body class="bg-white dark:bg-[#101318] text-slate-900 dark:text-slate-100 min-h-screen font-['Noto_Sans_Devanagari',sans-serif] antialiased selection:bg-[#ED1018] selection:text-white transition-colors duration-200">
+    <script>
+      (function() {
+        // Theme initialization to prevent flicker
+        try {
+          const theme = localStorage.getItem('lokshahi_theme');
+          if (theme === 'dark') {
+            document.documentElement.classList.add('dark');
+            document.documentElement.setAttribute('data-theme', 'dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+            document.documentElement.setAttribute('data-theme', 'light');
+          }
+        } catch (e) {}
+
+        // Restore route from 404 rescue on static hosts (query param fallback + sessionStorage)
+        try {
+          var urlParams = new URLSearchParams(window.location.search || '');
+          var queryRoute = urlParams.get('__route');
+          var redirectPath = queryRoute || sessionStorage.getItem('lokshahi_redirect_path');
+          try {
+            sessionStorage.removeItem('lokshahi_redirect_path');
+          } catch (e) {}
+          if (redirectPath && redirectPath.charAt(0) === '/' && redirectPath !== '/404.html') {
+            var currentFull = window.location.pathname + window.location.search + window.location.hash;
+            if (redirectPath !== currentFull) {
+              window.history.replaceState(null, '', redirectPath);
+            }
+          }
+        } catch (e) {}
+
+        // Gracefully catch and prevent unhandled rejections from Vite WebSocket HMR client in preview sandbox
+        window.addEventListener('unhandledrejection', function(event) {
+          if (event.reason && (String(event.reason.message || event.reason).includes('WebSocket closed without opened') || String(event.reason.message || event.reason).includes('WebSocket'))) {
+            event.preventDefault();
+          }
+        });
+      })();
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
