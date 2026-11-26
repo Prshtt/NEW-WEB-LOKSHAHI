@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import path from 'path';
 import fs from 'fs';
+import { DEFAULT_ARTICLES, DEFAULT_CATEGORIES, DEFAULT_ADS } from '../src/data/initialNewsData.ts';
 import {
   type VercelRequest,
   type VercelResponse,
@@ -885,7 +886,34 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     return res.status(404).json({ error: `API endpoint ${method} /api${routePath} not found` });
   } catch (err: any) {
-    console.error('Vercel API Error:', err);
+    console.error('Vercel API Error / Fallback triggered:', err);
+    if (method === 'GET') {
+      if (routePath === '/news') {
+        return res.status(200).json({ articles: DEFAULT_ARTICLES, total: DEFAULT_ARTICLES.length });
+      }
+      if (routePath === '/news/meta') {
+        return res.status(200).json({ success: true, latest_updated_at: new Date().toISOString(), total_count: DEFAULT_ARTICLES.length });
+      }
+      if (routePath === '/categories') {
+        return res.status(200).json(DEFAULT_CATEGORIES);
+      }
+      if (routePath === '/ads') {
+        return res.status(200).json(DEFAULT_ADS);
+      }
+      if (routePath === '/settings') {
+        return res.status(200).json({
+          site_title: 'LOKSHAHI LIVE NEWS',
+          site_tagline_mr: 'लोकशाहीचा आवाज, जनतेचा विश्वास!',
+          ads_enabled: 'true',
+        });
+      }
+      const singleMatchFallback = routePath.match(/^\/news\/([^/]+)$/);
+      if (singleMatchFallback) {
+        const slug = decodeURIComponent(singleMatchFallback[1]);
+        const found = DEFAULT_ARTICLES.find((a) => a.slug === slug || String(a.id) === slug) || DEFAULT_ARTICLES[0];
+        return res.status(200).json({ article: found, related: DEFAULT_ARTICLES.slice(0, 4) });
+      }
+    }
     return res.status(500).json({ error: err?.message || 'Internal database error' });
   }
 }
