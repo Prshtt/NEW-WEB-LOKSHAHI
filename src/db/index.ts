@@ -29,7 +29,7 @@ export const createPool = () => {
         connectionString: cleanConnStr,
         max: 10,
         connectionTimeoutMillis: 15000,
-        ...(isLocal ? {} : { ssl: { rejectUnauthorized: false } }),
+        ...(isLocal ? {} : { ssl: { rejectUnauthorized: false, checkServerIdentity: () => undefined } }),
       };
     } else {
       const host = process.env.SQL_HOST;
@@ -48,7 +48,7 @@ export const createPool = () => {
         database: process.env.SQL_DB_NAME,
         max: 10,
         connectionTimeoutMillis: 15000,
-        ...(isTcpRemote ? { ssl: { rejectUnauthorized: false } } : {}),
+        ...(isTcpRemote ? { ssl: { rejectUnauthorized: false, checkServerIdentity: () => undefined } } : {}),
       };
     }
 
