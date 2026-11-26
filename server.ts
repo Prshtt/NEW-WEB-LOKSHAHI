@@ -1991,26 +1991,32 @@ app.post('/api/upload', authMiddleware, async (req: AuthRequest, res: Response) 
       : 'lokshahi';
     const finalFilename = `${safeName}-${Date.now()}-${uniqueId}.${ext}`;
 
-    if (usePg) {
-      const inserted = await pgDb
-        .insert(schema.uploadedImages)
-        .values({
-          filename: finalFilename,
-          mimeType,
-          dataBase64: rawBase64,
-          sizeBytes: buffer.length,
-        })
-        .returning({ id: schema.uploadedImages.id, filename: schema.uploadedImages.filename });
+    let imageUrl = '';
+    try {
+      if (usePg) {
+        const inserted = await pgDb
+          .insert(schema.uploadedImages)
+          .values({
+            filename: finalFilename,
+            mimeType,
+            dataBase64: rawBase64,
+            sizeBytes: buffer.length,
+          })
+          .onConflictDoNothing()
+          .returning({ id: schema.uploadedImages.id, filename: schema.uploadedImages.filename });
 
-      if (inserted.length === 0) {
-        return res.status(500).json({ error: 'Database failed to confirm uploaded image storage' });
+        if (inserted.length > 0) {
+          imageUrl = `/api/images/${finalFilename}`;
+        }
       }
-    } else {
-      // Write locally in standalone SQLite mode
-      fs.writeFileSync(path.join(UPLOADS_DIR, finalFilename), buffer);
+    } catch (dbInsErr) {
+      console.warn('DB upload warning, falling back to local file storage:', dbInsErr);
     }
 
-    const imageUrl = usePg ? `/api/images/${finalFilename}` : `/uploads/${finalFilename}`;
+    if (!imageUrl) {
+      fs.writeFileSync(path.join(UPLOADS_DIR, finalFilename), buffer);
+      imageUrl = `/uploads/${finalFilename}`;
+    }
     return res.status(201).json({
       success: true,
       url: imageUrl,

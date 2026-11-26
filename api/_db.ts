@@ -19,6 +19,7 @@ export interface VercelResponse extends ServerResponse {
 declare global {
   var _vercelPgPool: Pool | undefined;
   var _vercelSchemaReady: Promise<void> | undefined;
+  var _fallbackUploadedImages: Map<string, { mime_type: string; data_base64: string }> | undefined;
 }
 
 export function isPgConfigured(): boolean {
@@ -71,6 +72,13 @@ export function getPgPool(): Pool | null {
     }
 
     global._vercelPgPool = new Pool(config);
+    global._vercelPgPool.on('error', (err: any) => {
+      if (err?.message?.includes('Connection terminated unexpectedly') || err?.code === 'ECONNRESET') {
+        console.warn('Notice: Idle SQL connection closed by database server (will auto-reconnect).');
+      } else {
+        console.error('Unexpected error on idle SQL pool client:', err);
+      }
+    });
   }
   return global._vercelPgPool;
 }
