@@ -251,3 +251,34 @@ export function stripHtmlTags(str?: string | null): string {
     .replace(/\s+/g, ' ')
     .trim();
 }
+
+export async function queryWithRetry(pool: Pool, text: string, params?: any[]): Promise<any> {
+  try {
+    return await pool.query(text, params);
+  } catch (err: any) {
+    const isTerminated =
+      err?.message?.includes('Connection terminated unexpectedly') ||
+      err?.code === 'ECONNRESET' ||
+      err?.message?.includes('closed') ||
+      err?.message?.includes('timeout');
+
+    if (isTerminated) {
+      console.warn('SQL connection lost or terminated unexpectedly. Re-establishing connection pool and retrying query...');
+      try {
+        if (global._vercelPgPool) {
+          try {
+            await global._vercelPgPool.end();
+          } catch (e) {}
+          global._vercelPgPool = undefined;
+        }
+        const freshPool = getPgPool();
+        if (freshPool) {
+          return await freshPool.query(text, params);
+        }
+      } catch (retryErr) {
+        console.error('Failed to re-establish SQL pool during retry:', retryErr);
+      }
+    }
+    throw err;
+  }
+}

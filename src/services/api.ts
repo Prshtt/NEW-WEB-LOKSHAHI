@@ -22,64 +22,77 @@ export function getApiBaseUrl(): string {
  */
 async function safeJsonFetch<T = any>(
   url: string,
-  options?: RequestInit
+  options?: RequestInit,
+  retries = 2
 ): Promise<{ ok: boolean; status: number; data: T | null; error?: string }> {
-  try {
-    const res = await fetch(url, {
-      cache: 'no-store',
-      credentials: 'same-origin',
-      ...options,
-    });
-    const contentType = res.headers.get('content-type') || '';
-    const text = await res.text();
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const res = await fetch(url, {
+        cache: 'no-store',
+        credentials: 'same-origin',
+        ...options,
+      });
+      const contentType = res.headers.get('content-type') || '';
+      const text = await res.text();
 
-    let parsedData: any = null;
-    let isJson = false;
+      let parsedData: any = null;
+      let isJson = false;
 
-    const trimmed = text.trim();
-    if (
-      contentType.includes('application/json') ||
-      trimmed.startsWith('{') ||
-      trimmed.startsWith('[')
-    ) {
-      try {
-        parsedData = JSON.parse(text);
-        isJson = true;
-      } catch (e) {
-        isJson = false;
+      const trimmed = text.trim();
+      if (
+        contentType.includes('application/json') ||
+        trimmed.startsWith('{') ||
+        trimmed.startsWith('[')
+      ) {
+        try {
+          parsedData = JSON.parse(text);
+          isJson = true;
+        } catch (e) {
+          isJson = false;
+        }
       }
-    }
 
-    if (res.ok && isJson) {
-      return { ok: true, status: res.status, data: parsedData };
-    }
+      if (res.ok && isJson) {
+        return { ok: true, status: res.status, data: parsedData };
+      }
 
-    let errorMessage = 'Request failed';
-    if (isJson && parsedData) {
-      errorMessage = parsedData.error || parsedData.message || errorMessage;
-    } else if (res.status === 404) {
-      errorMessage = 'Endpoint not found (404)';
-    } else if (res.status === 401) {
-      errorMessage = 'Unauthorized. Please login again.';
-    } else if (res.status === 413) {
-      errorMessage = 'छायाचित्र आकार खूप मोठा आहे (Image exceeds upload size limit). कृपया लहान फोटो निवडा.';
-    } else if (res.status === 503) {
-      errorMessage = 'डेटाबेस सर्व्हर उपलब्ध नाही (Database unavailable on server).';
-    } else if (res.status >= 500) {
-      errorMessage = 'Server error. Please try again later.';
-    } else if (res.status > 0) {
-      errorMessage = `Server response error (${res.status})`;
-    }
+      if (res.status >= 500 && attempt < retries) {
+        await new Promise((r) => setTimeout(r, 600 * (attempt + 1)));
+        continue;
+      }
 
-    return { ok: false, status: res.status, data: parsedData, error: errorMessage };
-  } catch (err: any) {
-    return {
-      ok: false,
-      status: 0,
-      data: null,
-      error: err?.message || 'Network connection failed',
-    };
+      let errorMessage = 'Request failed';
+      if (isJson && parsedData) {
+        errorMessage = parsedData.error || parsedData.message || errorMessage;
+      } else if (res.status === 404) {
+        errorMessage = 'Endpoint not found (404)';
+      } else if (res.status === 401) {
+        errorMessage = 'Unauthorized. Please login again.';
+      } else if (res.status === 413) {
+        errorMessage = 'छायाचित्र आकार खूप मोठा आहे (Image exceeds upload size limit). कृपया लहान फोटो निवडा.';
+      } else if (res.status === 503) {
+        errorMessage = 'डेटाबेस सर्व्हर उपलब्ध नाही (Database unavailable on server).';
+      } else if (res.status >= 500) {
+        errorMessage = 'Server error. Please try again later.';
+      } else if (res.status > 0) {
+        errorMessage = `Server response error (${res.status})`;
+      }
+
+      return { ok: false, status: res.status, data: parsedData, error: errorMessage };
+    } catch (err: any) {
+      if (attempt < retries) {
+        await new Promise((r) => setTimeout(r, 600 * (attempt + 1)));
+        continue;
+      }
+      return {
+        ok: false,
+        status: 0,
+        data: null,
+        error: err?.message || 'Network connection failed',
+      };
+    }
   }
+  return { ok: false, status: 0, data: null, error: 'Max retries exceeded' };
 }
 
 export function getPortalBaseUrl(): string {
