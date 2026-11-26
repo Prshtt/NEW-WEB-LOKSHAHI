@@ -25,8 +25,8 @@ export const Footer: React.FC<FooterProps> = ({
   const [activeModal, setActiveModal] = useState<string | null>(null);
 
   const socialLinks = {
-    facebook: 'https://facebook.com',
-    instagram: 'https://instagram.com',
+    facebook: 'https://www.facebook.com/share/1KDrsyD1Tq/',
+    instagram: 'https://www.instagram.com/lokshahi_live_news?dmpr=MXE3amdoYXpjMzl4Nw==',
     youtube: 'https://youtube.com',
     x: 'https://x.com',
     whatsapp: 'https://whatsapp.com',
@@ -144,11 +144,17 @@ export const Footer: React.FC<FooterProps> = ({
                 </a>
               </div>
               <div className="flex items-start gap-2.5">
+                <Phone className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                <a href="tel:+917020708718" className="hover:text-white transition">
+                  +91 70207 08718
+                </a>
+              </div>
+              <div className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-blue-500 shrink-0 mt-0.5" />
                 <span>
                   {lang === 'mr' 
-                    ? 'महाराष्ट्र, भारत' 
-                    : 'Maharashtra, India'}
+                    ? 'पुणे, महाराष्ट्र, भारत' 
+                    : 'Pune, Maharashtra, India'}
                 </span>
               </div>
               <div className="flex items-start gap-2.5">
@@ -209,6 +215,8 @@ export const Footer: React.FC<FooterProps> = ({
                 <div className="bg-slate-100 dark:bg-slate-800 p-3 rounded-lg text-xs space-y-1">
                   <p><strong>वेबसाइट:</strong> Lokshahilivenews.com</p>
                   <p><strong>ई-मेल:</strong> Lokshahilivenews@gmail.com</p>
+                  <p><strong>दूरध्वनी:</strong> +91 70207 08718</p>
+                  <p><strong>पत्ता:</strong> पुणे, महाराष्ट्र, भारत</p>
                   <p><strong>घोषवाक्य:</strong> लोकशाहीचा आवाज, जनतेचा विश्वास!</p>
                 </div>
               </div>
@@ -226,7 +234,8 @@ export const Footer: React.FC<FooterProps> = ({
                 </p>
                 <div className="p-4 bg-slate-50 dark:bg-slate-800 rounded-xl space-y-2 text-sm">
                   <p><strong>Email:</strong> Lokshahilivenews@gmail.com</p>
-                  <p><strong>Location:</strong> Maharashtra, India</p>
+                  <p><strong>Phone:</strong> +91 70207 08718</p>
+                  <p><strong>Location:</strong> Pune, Maharashtra, India</p>
                   <p><strong>Official Portal:</strong> Lokshahilivenews.com</p>
                 </div>
               </div>

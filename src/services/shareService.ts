@@ -113,34 +113,36 @@ export function generateWhatsAppCaption(article: NewsArticle, lang: Language = '
 
   if (isEnglish) {
     return [
-      `🔥 *...LOKSHAHI LIVE NEWS GROUND REPORT...* ✍️`,
+      `🔥 *...LOKSHAHI LIVE NEWS NEWS...* ✍️`,
       ``,
-      `*${locationTag}${headline} (Read Full Story) 👇*`,
+      `*${locationTag}${headline}*`,
       ``,
+      `👉 *Read Full Story (سविस्तर वाचा) 👇*`,
       `${articleUrl}`,
       ``,
-      `*Click link below to join Lokshahi Live News WhatsApp Channel / Group:* 👇`,
+      `📲 *Click link below to join Lokshahi Live News WhatsApp Channel/Group:* 👇`,
       `${channelUrl}`,
       ``,
-      ` 📰 *LOKSHAHI LIVE NEWS*`,
-      `*    LOKSHAHI LIVE NEWS`,
-      `     The Voice of Democracy, Trust of the People!`,
+      `📰 *LOKSHAHI LIVE NEWS*`,
+      `· LOKSHAHI LIVE NEWS`,
+      `The Voice of Democracy, Trust of the People!`,
     ].join('\n');
   }
 
   return [
-    `🔥 *...लोकशाही LIVE NEWS ग्राउंड रिपोर्ट...* ✍️`,
+    `🔥 *...लोकशाही LIVE NEWS बातमी...* ✍️`,
     ``,
-    `*${locationTag}${headline} ( वाचा सविस्तर) 👇*`,
+    `*${locationTag}${headline}*`,
     ``,
+    `👉 *सविस्तर बातमी वाचा (वाचा सविस्तर) 👇*`,
     `${articleUrl}`,
     ``,
-    `*लोकशाही LIVE NEWS च्या व्हॉट्सअॅप ग्रुप मध्ये समाविष्ट होण्यासाठी खालील लिंकवर क्लिक करा 👇*`,
+    `📲 *लोकशाही LIVE NEWS च्या व्हॉट्सअॅप ग्रुप मध्ये समाविष्ट होण्यासाठी खालील लिंकवर क्लिक करा 👇*`,
     `${channelUrl}`,
     ``,
-    ` 📰 *लोकशाही LIVE NEWS*`,
-    `*    LOKSHAHI LIVE NEWS`,
-    `     बातमी सत्याची, भूमिका जनतेची!`,
+    `📰 *लोकशाही LIVE NEWS*`,
+    `· LOKSHAHI LIVE NEWS`,
+    `लोकशाहीचा आवाज, जनतेचा विश्वास!`,
   ].join('\n');
 }
 

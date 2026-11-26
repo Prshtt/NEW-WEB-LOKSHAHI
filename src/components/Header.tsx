@@ -40,8 +40,8 @@ export const Header: React.FC<HeaderProps> = ({
   const [isSearchOpen, setIsSearchOpen] = useState(false);
 
   const socialLinks = {
-    facebook: 'https://facebook.com',
-    instagram: 'https://instagram.com',
+    facebook: 'https://www.facebook.com/share/1KDrsyD1Tq/',
+    instagram: 'https://www.instagram.com/lokshahi_live_news?dmpr=MXE3amdoYXpjMzl4Nw==',
     youtube: 'https://youtube.com',
     x: 'https://x.com',
     whatsapp: 'https://whatsapp.com',
