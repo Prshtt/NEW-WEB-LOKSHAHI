@@ -40,11 +40,15 @@ export function getPgPool(): Pool | null {
         connStr.includes('localhost') ||
         connStr.includes('127.0.0.1') ||
         connStr.includes('sslmode=disable');
+      let cleanConnStr = connStr;
+      if (!isLocal) {
+        cleanConnStr = connStr.replace(/[?&]sslmode=[^&]+/g, '');
+      }
       config = {
-        connectionString: connStr,
+        connectionString: cleanConnStr,
         max: 5,
         connectionTimeoutMillis: 12000,
-        ...(isLocal ? {} : { ssl: { rejectUnauthorized: false } }),
+        ...(isLocal ? {} : { ssl: { rejectUnauthorized: false, checkServerIdentity: () => undefined } }),
       };
     } else {
       const host = process.env.SQL_HOST;
@@ -62,7 +66,7 @@ export function getPgPool(): Pool | null {
         database: process.env.SQL_DB_NAME,
         max: 5,
         connectionTimeoutMillis: 12000,
-        ...(isTcpRemote ? { ssl: { rejectUnauthorized: false } } : {}),
+        ...(isTcpRemote ? { ssl: { rejectUnauthorized: false, checkServerIdentity: () => undefined } } : {}),
       };
     }
 
