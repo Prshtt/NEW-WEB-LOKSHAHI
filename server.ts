@@ -4,6 +4,7 @@ import cookieParser from 'cookie-parser';
 import path from 'path';
 import fs from 'fs';
 import crypto from 'crypto';
+import https from 'https';
 import dotenv from 'dotenv';
 import { db as sqliteDb, initDatabase, hashPassword, verifyPassword } from './src/server/db.ts';
 import { db as pgDb, createPool, isPgConfigured } from './src/db/index.ts';
@@ -13,6 +14,23 @@ import { eq, desc, and, or, ilike, count as drizzleCount, sql, gte } from 'drizz
 import { slugify, stripHtml } from './src/utils/newsUtils.ts';
 
 dotenv.config();
+
+// Secure HTTPS Agent configuration for validating private CA / self-signed certificate chains
+let customCaCerts: string[] | undefined = undefined;
+const caPath = process.env.CUSTOM_CA_CERT_PATH || process.env.NODE_EXTRA_CA_CERTS;
+if (caPath && fs.existsSync(caPath)) {
+  try {
+    const certContent = fs.readFileSync(caPath, 'utf8');
+    customCaCerts = [certContent];
+  } catch (e) {
+    console.warn('Failed to load custom CA certificate file:', e);
+  }
+}
+
+export const secureHttpsAgent = new https.Agent({
+  rejectUnauthorized: true, // Strict SSL security enabled as required
+  ...(customCaCerts ? { ca: customCaCerts } : {}),
+});
 
 const app = express();
 app.set('trust proxy', 1);

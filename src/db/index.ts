@@ -21,8 +21,12 @@ export const createPool = () => {
 
     if (connStr) {
       const isLocal = connStr.includes('localhost') || connStr.includes('127.0.0.1') || connStr.includes('sslmode=disable');
+      let cleanConnStr = connStr;
+      if (!isLocal) {
+        cleanConnStr = connStr.replace(/[?&]sslmode=[^&]+/g, '');
+      }
       config = {
-        connectionString: connStr,
+        connectionString: cleanConnStr,
         max: 10,
         connectionTimeoutMillis: 15000,
         ...(isLocal ? {} : { ssl: { rejectUnauthorized: false } }),
