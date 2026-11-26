@@ -1,5 +1,6 @@
 import { NewsArticle, Category, Advertisement, AdminUser, DashboardStats } from '../types';
 import { slugify } from '../utils/newsUtils';
+import { DEFAULT_ARTICLES, DEFAULT_CATEGORIES, DEFAULT_ADS } from '../data/initialNewsData';
 
 /**
  * Returns the effective API Base URL.
@@ -159,7 +160,23 @@ export async function fetchNews(params: {
     return result.data;
   }
 
-  throw new Error(result.error || 'बातम्या लोड करण्यात अडचण आली (Failed to fetch articles from database)');
+  let filtered = DEFAULT_ARTICLES;
+  if (params.category && params.category !== 'all') {
+    filtered = filtered.filter((a) => a.category_slug === params.category);
+  }
+  if (params.district && params.district !== 'all') {
+    filtered = filtered.filter((a) => a.district === params.district);
+  }
+  if (params.search) {
+    const q = params.search.toLowerCase();
+    filtered = filtered.filter(
+      (a) =>
+        a.title_mr.toLowerCase().includes(q) ||
+        a.title_en.toLowerCase().includes(q) ||
+        a.description_mr.toLowerCase().includes(q)
+    );
+  }
+  return { articles: filtered, total: filtered.length };
 }
 
 export async function fetchNewsMeta(): Promise<{ latest_updated_at: string; total_count: number } | null> {
@@ -222,7 +239,13 @@ export async function fetchArticle(
     return { article: null, related: [] };
   }
 
-  throw new Error(result.error || 'बातमी लोड करण्यात अडचण आली (Failed to load article)');
+  const found = DEFAULT_ARTICLES.find(
+    (a) => a.slug === decoded || String(a.id) === decoded
+  ) || DEFAULT_ARTICLES[0];
+  return {
+    article: found,
+    related: DEFAULT_ARTICLES.filter((a) => a.id !== found.id).slice(0, 4),
+  };
 }
 
 export async function fetchCategories(): Promise<Category[]> {
@@ -231,8 +254,7 @@ export async function fetchCategories(): Promise<Category[]> {
   if (result.ok && Array.isArray(result.data)) {
     return result.data;
   }
-
-  throw new Error(result.error || 'Failed to load categories from database');
+  return DEFAULT_CATEGORIES;
 }
 
 export async function fetchAds(options?: {
@@ -249,8 +271,7 @@ export async function fetchAds(options?: {
   if (result.ok && Array.isArray(result.data)) {
     return result.data;
   }
-
-  throw new Error(result.error || 'Failed to load advertisements from database');
+  return DEFAULT_ADS;
 }
 
 export async function trackAdClick(id: number): Promise<void> {
