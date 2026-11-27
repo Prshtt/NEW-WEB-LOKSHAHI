@@ -451,107 +451,125 @@ export async function adminGetStats(): Promise<DashboardStats> {
   throw new Error(result.error || 'Failed to load admin statistics from database');
 }
 
-/**
- * Creates a news article directly in the centralized Cloud SQL PostgreSQL database.
- * Throws explicitly on any validation, auth, or database error — never fakes success.
- */
-export async function adminCreateNews(newsData: Partial<NewsArticle>): Promise<NewsArticle> {
-  assertValidImageUrl(newsData.featured_image, 'Featured image');
-  assertValidImageUrl(newsData.social_image, 'Social preview image');
-
-  const rawTitleMr = newsData.title_mr?.trim() || '';
-  const rawTitleEn = newsData.title_en?.trim() || '';
-  const resolvedTitleMr = rawTitleMr || rawTitleEn;
-  const resolvedTitleEn = rawTitleEn || rawTitleMr;
-
-  const rawContentMr = newsData.content_mr?.trim() || '';
-  const rawContentEn = newsData.content_en?.trim() || '';
-  const rawDescMr = newsData.description_mr?.trim() || '';
-  const rawDescEn = newsData.description_en?.trim() || '';
-
-  const resolvedDescMr = rawDescMr || rawDescEn || resolvedTitleMr;
-  const resolvedDescEn = rawDescEn || rawDescMr || resolvedTitleEn;
-  const resolvedContentMr = rawContentMr || rawContentEn || (resolvedDescMr ? `<p>${resolvedDescMr}</p>` : '');
-  const resolvedContentEn = rawContentEn || rawContentMr || (resolvedDescEn ? `<p>${resolvedDescEn}</p>` : '');
-
-  const asciiTitleSlug = resolvedTitleEn
-    .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, '')
-    .trim()
-    .replace(/[\s_-]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-  const baseSlug =
-    newsData.slug?.trim() ||
-    (asciiTitleSlug.length >= 3 ? asciiTitleSlug : '') ||
-    `lokshahi-news-${Date.now().toString(36)}`;
-  const uniqueSlug = newsData.slug?.trim() || (baseSlug.startsWith('lokshahi-news-') ? baseSlug : `${baseSlug}-${Date.now().toString(36)}`);
-
-  const articlePayload = {
-    slug: uniqueSlug,
-    title_mr: resolvedTitleMr,
-    title_en: resolvedTitleEn,
-    description_mr: resolvedDescMr,
-    description_en: resolvedDescEn,
-    content_mr: resolvedContentMr,
-    content_en: resolvedContentEn,
-    category_slug: newsData.category_slug || 'maharashtra',
-    district: newsData.district || 'महाराष्ट्र',
-    featured_image: newsData.featured_image?.trim() || '',
-    author_name: newsData.author_name?.trim() || 'लोकशाही विशेष प्रतिनिधी',
-    tags: newsData.tags?.trim() || '',
-    seo_title: (newsData.seo_title || resolvedTitleMr).trim(),
-    seo_description: (newsData.seo_description || resolvedDescMr).trim(),
-    social_title: (newsData.social_title || resolvedTitleMr).trim(),
-    social_description: (newsData.social_description || resolvedDescMr).trim(),
-    social_image: (newsData.social_image || newsData.featured_image || '').trim(),
-    is_published: newsData.is_published ? 1 : 0,
-    is_breaking: newsData.is_breaking ? 1 : 0,
-    is_featured: newsData.is_featured ? 1 : 0,
-  };
-
-  const apiBase = getApiBaseUrl();
-  const result = await safeJsonFetch<{ article: NewsArticle; success?: boolean }>(`${apiBase}/news`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      ...getAuthHeader(),
-    },
-    body: JSON.stringify(articlePayload),
-  });
-
-  if (result.ok && result.data?.article) {
-    notifyCrossTabSync({ article: result.data.article });
-    return result.data.article;
+async function retryWithBackoff<T>(fn: () => Promise<T>, retries = 3, delay = 800): Promise<T> {
+  let lastErr: any;
+  for (let attempt = 0; attempt < retries; attempt++) {
+    try {
+      return await fn();
+    } catch (err: any) {
+      lastErr = err;
+      if (attempt < retries - 1) {
+        await new Promise((r) => setTimeout(r, delay * Math.pow(2, attempt)));
+      }
+    }
   }
-
-  throw new Error(result.error || 'बातमी डेटाबेसमध्ये जतन करता आली नाही (Failed to save article to database)');
+  throw lastErr;
 }
 
 /**
- * Updates an existing news article directly in the centralized Cloud SQL PostgreSQL database.
+ * Creates a news article directly in the centralized Cloud SQL PostgreSQL database with automatic retry.
+ */
+export async function adminCreateNews(newsData: Partial<NewsArticle>): Promise<NewsArticle> {
+  return retryWithBackoff(async () => {
+    assertValidImageUrl(newsData.featured_image, 'Featured image');
+    assertValidImageUrl(newsData.social_image, 'Social preview image');
+
+    const rawTitleMr = newsData.title_mr?.trim() || '';
+    const rawTitleEn = newsData.title_en?.trim() || '';
+    const resolvedTitleMr = rawTitleMr || rawTitleEn;
+    const resolvedTitleEn = rawTitleEn || rawTitleMr;
+
+    const rawContentMr = newsData.content_mr?.trim() || '';
+    const rawContentEn = newsData.content_en?.trim() || '';
+    const rawDescMr = newsData.description_mr?.trim() || '';
+    const rawDescEn = newsData.description_en?.trim() || '';
+
+    const resolvedDescMr = rawDescMr || rawDescEn || resolvedTitleMr;
+    const resolvedDescEn = rawDescEn || rawDescMr || resolvedTitleEn;
+    const resolvedContentMr = rawContentMr || rawContentEn || (resolvedDescMr ? `<p>${resolvedDescMr}</p>` : '');
+    const resolvedContentEn = rawContentEn || rawContentMr || (resolvedDescEn ? `<p>${resolvedDescEn}</p>` : '');
+
+    const asciiTitleSlug = resolvedTitleEn
+      .toLowerCase()
+      .replace(/[^a-z0-9\s-]/g, '')
+      .trim()
+      .replace(/[\s_-]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    const baseSlug =
+      newsData.slug?.trim() ||
+      (asciiTitleSlug.length >= 3 ? asciiTitleSlug : '') ||
+      `lokshahi-news-${Date.now().toString(36)}`;
+    const uniqueSlug = newsData.slug?.trim() || (baseSlug.startsWith('lokshahi-news-') ? baseSlug : `${baseSlug}-${Date.now().toString(36)}`);
+
+    const articlePayload = {
+      slug: uniqueSlug,
+      title_mr: resolvedTitleMr,
+      title_en: resolvedTitleEn,
+      description_mr: resolvedDescMr,
+      description_en: resolvedDescEn,
+      content_mr: resolvedContentMr,
+      content_en: resolvedContentEn,
+      category_slug: newsData.category_slug || 'maharashtra',
+      district: newsData.district || 'महाराष्ट्र',
+      featured_image: newsData.featured_image?.trim() || '',
+      author_name: newsData.author_name?.trim() || 'लोकशाही विशेष प्रतिनिधी',
+      tags: newsData.tags?.trim() || '',
+      seo_title: (newsData.seo_title || resolvedTitleMr).trim(),
+      seo_description: (newsData.seo_description || resolvedDescMr).trim(),
+      social_title: (newsData.social_title || resolvedTitleMr).trim(),
+      social_description: (newsData.social_description || resolvedDescMr).trim(),
+      social_image: (newsData.social_image || newsData.featured_image || '').trim(),
+      is_published: newsData.is_published ? 1 : 0,
+      is_breaking: newsData.is_breaking ? 1 : 0,
+      is_featured: newsData.is_featured ? 1 : 0,
+    };
+
+    const apiBase = getApiBaseUrl();
+    const result = await safeJsonFetch<{ article: NewsArticle; success?: boolean }>(`${apiBase}/news`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...getAuthHeader(),
+      },
+      body: JSON.stringify(articlePayload),
+    });
+
+    if (result.ok && result.data?.article) {
+      notifyCrossTabSync({ article: result.data.article });
+      return result.data.article;
+    }
+
+    throw new Error(result.error || 'बातमी डेटाबेसमध्ये जतन करता आली नाही (Failed to save article to database)');
+  });
+}
+
+/**
+ * Updates an existing news article directly with automatic retry.
  */
 export async function adminUpdateNews(
   id: number,
   newsData: Partial<NewsArticle>
 ): Promise<NewsArticle> {
-  assertValidImageUrl(newsData.featured_image, 'Featured image');
-  assertValidImageUrl(newsData.social_image, 'Social preview image');
+  return retryWithBackoff(async () => {
+    assertValidImageUrl(newsData.featured_image, 'Featured image');
+    assertValidImageUrl(newsData.social_image, 'Social preview image');
 
-  const result = await safeJsonFetch<{ article: NewsArticle }>(`${getApiBaseUrl()}/news/${id}`, {
-    method: 'PUT',
-    headers: {
-      'Content-Type': 'application/json',
-      ...getAuthHeader(),
-    },
-    body: JSON.stringify(newsData),
+    const result = await safeJsonFetch<{ article: NewsArticle }>(`${getApiBaseUrl()}/news/${id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        ...getAuthHeader(),
+      },
+      body: JSON.stringify(newsData),
+    });
+
+    if (result.ok && result.data?.article) {
+      notifyCrossTabSync({ id, article: result.data.article });
+      return result.data.article;
+    }
+
+    throw new Error(result.error || 'बातमी अद्यतनित करता आली नाही (Failed to update article)');
   });
-
-  if (result.ok && result.data?.article) {
-    notifyCrossTabSync({ id, article: result.data.article });
-    return result.data.article;
-  }
-
-  throw new Error(result.error || 'बातमी अद्यतनित करता आली नाही (Failed to update article)');
 }
 
 /**
@@ -598,32 +616,34 @@ export async function adminDeleteNews(id: number): Promise<void> {
  * Rejects blob URLs and throws explicit errors on upload failure — never returns raw local base64.
  */
 export async function adminUploadImage(imageBase64: string, filename?: string): Promise<string> {
-  const trimmed = (imageBase64 || '').trim();
-  if (!trimmed) {
-    throw new Error('कृपया वैध छायाचित्र निवडा (No image provided)');
-  }
-  if (/^blob:/i.test(trimmed)) {
-    throw new Error('Browser blob URLs cannot be saved. Please upload a valid image file.');
-  }
-  if (trimmed.startsWith('https://') || trimmed.startsWith('http://') || trimmed.startsWith('/api/images/')) {
-    return trimmed;
-  }
+  return retryWithBackoff(async () => {
+    const trimmed = (imageBase64 || '').trim();
+    if (!trimmed) {
+      throw new Error('कृपया वैध छायाचित्र निवडा (No image provided)');
+    }
+    if (/^blob:/i.test(trimmed)) {
+      throw new Error('Browser blob URLs cannot be saved. Please upload a valid image file.');
+    }
+    if (trimmed.startsWith('https://') || trimmed.startsWith('http://') || trimmed.startsWith('/api/images/')) {
+      return trimmed;
+    }
 
-  const apiUrl = `${getApiBaseUrl()}/upload`;
-  const result = await safeJsonFetch<{ success?: boolean; url: string }>(apiUrl, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      ...getAuthHeader(),
-    },
-    body: JSON.stringify({ imageBase64: trimmed, filename }),
+    const apiUrl = `${getApiBaseUrl()}/upload`;
+    const result = await safeJsonFetch<{ success?: boolean; url: string }>(apiUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...getAuthHeader(),
+      },
+      body: JSON.stringify({ imageBase64: trimmed, filename }),
+    });
+
+    if (result.ok && result.data?.url) {
+      return result.data.url;
+    }
+
+    throw new Error(result.error || 'छायाचित्र अपलोड अयशस्वी (Cloud image upload failed)');
   });
-
-  if (result.ok && result.data?.url) {
-    return result.data.url;
-  }
-
-  throw new Error(result.error || 'छायाचित्र अपलोड अयशस्वी (Cloud image upload failed)');
 }
 
 export async function adminSaveSettings(settings: Record<string, string>): Promise<void> {
