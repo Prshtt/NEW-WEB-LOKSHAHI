@@ -3,6 +3,17 @@ import path from 'path';
 import fs from 'fs';
 import { DEFAULT_ARTICLES, DEFAULT_CATEGORIES, DEFAULT_ADS } from '../src/data/initialNewsData.ts';
 import {
+  getLocalArticles,
+  saveLocalArticles,
+  addLocalArticle,
+  updateLocalArticle,
+  deleteLocalArticle,
+  getLocalImage,
+  saveLocalImage,
+  getLocalCategories,
+  getLocalAds,
+} from './_jsonStore.ts';
+import {
   type VercelRequest,
   type VercelResponse,
   getPgPool,
@@ -541,32 +552,73 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const isBrk = parseBool(body.is_breaking) ? 1 : 0;
       const isFeat = parseBool(body.is_featured) ? 1 : 0;
 
-      const ins = await pool.query(
-        `INSERT INTO news_articles (
-          slug, title_mr, title_en, description_mr, description_en, content_mr, content_en,
-          category_slug, category_name_mr, category_name_en, district, featured_image, author_name, tags,
-          seo_title, seo_description, social_title, social_description, social_image,
-          is_published, is_breaking, is_featured, views_count, published_at, created_at, updated_at
-        ) VALUES (
-          $1, $2, $3, $4, $5, $6, $7,
-          $8, $9, $10, $11, $12, $13, $14,
-          $15, $16, $17, $18, $19,
-          $20, $21, $22, 0, NOW(), NOW(), NOW()
-        ) RETURNING *`,
-        [
-          uniqueSlug, resolvedTitleMr, resolvedTitleEn, resolvedDescMr, resolvedDescEn, resolvedContentMr, resolvedContentEn,
-          cleanCatSlug, catNameMr, catNameEn, String(body.district || 'महाराष्ट्र').trim(), cleanImg,
-          String(body.author_name || 'लोकशाही प्रतिनिधी').trim(), String(body.tags || '').trim(),
-          String(body.seo_title || resolvedTitleMr).trim(), String(body.seo_description || resolvedDescMr || resolvedTitleMr).trim(),
-          String(body.social_title || '').trim(), String(body.social_description || '').trim(), cleanSocialImg || cleanImg,
-          isPub, isBrk, isFeat,
-        ]
-      );
-
-      if (ins.rows.length === 0) {
-        return res.status(500).json({ error: 'Database did not confirm insertion' });
+      let savedArticle: any = null;
+      try {
+        const ins = await pool.query(
+          `INSERT INTO news_articles (
+            slug, title_mr, title_en, description_mr, description_en, content_mr, content_en,
+            category_slug, category_name_mr, category_name_en, district, featured_image, author_name, tags,
+            seo_title, seo_description, social_title, social_description, social_image,
+            is_published, is_breaking, is_featured, views_count, published_at, created_at, updated_at
+          ) VALUES (
+            $1, $2, $3, $4, $5, $6, $7,
+            $8, $9, $10, $11, $12, $13, $14,
+            $15, $16, $17, $18, $19,
+            $20, $21, $22, 0, NOW(), NOW(), NOW()
+          ) RETURNING *`,
+          [
+            uniqueSlug, resolvedTitleMr, resolvedTitleEn, resolvedDescMr, resolvedDescEn, resolvedContentMr, resolvedContentEn,
+            cleanCatSlug, catNameMr, catNameEn, String(body.district || 'महाराष्ट्र').trim(), cleanImg,
+            String(body.author_name || 'लोकशाही प्रतिनिधी').trim(), String(body.tags || '').trim(),
+            String(body.seo_title || resolvedTitleMr).trim(), String(body.seo_description || resolvedDescMr || resolvedTitleMr).trim(),
+            String(body.social_title || '').trim(), String(body.social_description || '').trim(), cleanSocialImg || cleanImg,
+            isPub, isBrk, isFeat,
+          ]
+        );
+        if (ins.rows.length > 0) {
+          savedArticle = ins.rows[0];
+        }
+      } catch (dbErr) {
+        console.warn('DB article insert warning, saving to local JSON store:', dbErr);
       }
-      return res.status(201).json({ success: true, article: ins.rows[0] });
+
+      const articlePayload = {
+        slug: uniqueSlug,
+        title_mr: resolvedTitleMr,
+        title_en: resolvedTitleEn,
+        description_mr: resolvedDescMr,
+        description_en: resolvedDescEn,
+        content_mr: resolvedContentMr,
+        content_en: resolvedContentEn,
+        category_slug: cleanCatSlug,
+        category_name_mr: catNameMr,
+        category_name_en: catNameEn,
+        district: String(body.district || 'महाराष्ट्र').trim(),
+        featured_image: cleanImg,
+        author_name: String(body.author_name || 'लोकशाही प्रतिनिधी').trim(),
+        tags: String(body.tags || '').trim(),
+        seo_title: String(body.seo_title || resolvedTitleMr).trim(),
+        seo_description: String(body.seo_description || resolvedDescMr || resolvedTitleMr).trim(),
+        social_title: String(body.social_title || '').trim(),
+        social_description: String(body.social_description || '').trim(),
+        social_image: cleanSocialImg || cleanImg,
+        is_published: isPub,
+        is_breaking: isBrk,
+        is_featured: isFeat,
+        views_count: 0,
+        published_at: new Date().toISOString(),
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      };
+
+      if (!savedArticle) {
+        savedArticle = addLocalArticle(articlePayload);
+      } else {
+        const local = getLocalArticles();
+        local.unshift(savedArticle);
+        saveLocalArticles(local);
+      }
+      return res.status(201).json({ success: true, article: savedArticle });
     }
 
     // /news/:identifier/view
