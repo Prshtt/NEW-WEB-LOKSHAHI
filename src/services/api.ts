@@ -256,6 +256,26 @@ export async function fetchArticle(
   const authHeaders = getAuthHeader();
   const isAdmin = Object.keys(authHeaders).length > 0;
 
+  // 1. Check local custom articles first
+  if (typeof localStorage !== 'undefined') {
+    try {
+      const localCustom: NewsArticle[] = JSON.parse(localStorage.getItem('lokshahi_local_custom_articles') || '[]');
+      const foundLocal = localCustom.find(
+        (a) => String(a.id) === decoded || a.slug === decoded || decodeURIComponent(a.slug || '') === decoded
+      );
+      if (foundLocal) {
+        if (!isAdmin && foundLocal.is_published === 0) {
+          return { article: null, related: [] };
+        }
+        return {
+          article: foundLocal,
+          related: localCustom.filter((a) => a.id !== foundLocal.id).slice(0, 4),
+        };
+      }
+    } catch (e) {}
+  }
+
+  // 2. Fetch from centralized backend API
   const apiBase = getApiBaseUrl();
   const result = await safeJsonFetch<{ article: NewsArticle; related: NewsArticle[] }>(
     `${apiBase}/news/${encodeURIComponent(decoded)}`,
@@ -272,17 +292,18 @@ export async function fetchArticle(
     };
   }
 
-  if (result.status === 404) {
-    return { article: null, related: [] };
+  // 3. Check DEFAULT_ARTICLES without falling back to [0]
+  const foundDefault = DEFAULT_ARTICLES.find(
+    (a) => a.slug === decoded || String(a.id) === decoded || decodeURIComponent(a.slug || '') === decoded
+  );
+  if (foundDefault) {
+    return {
+      article: foundDefault,
+      related: DEFAULT_ARTICLES.filter((a) => a.id !== foundDefault.id).slice(0, 4),
+    };
   }
 
-  const found = DEFAULT_ARTICLES.find(
-    (a) => a.slug === decoded || String(a.id) === decoded
-  ) || DEFAULT_ARTICLES[0];
-  return {
-    article: found,
-    related: DEFAULT_ARTICLES.filter((a) => a.id !== found.id).slice(0, 4),
-  };
+  return { article: null, related: [] };
 }
 
 export async function fetchCategories(): Promise<Category[]> {
