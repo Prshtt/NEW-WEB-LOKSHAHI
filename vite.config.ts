@@ -40,7 +40,9 @@ export default defineConfig(({ command }) => {
     },
     server: {
       allowedHosts: true as const,
-      hmr: false,
+      hmr: {
+        clientPort: 443,
+      },
       watch: null,
     },
   };

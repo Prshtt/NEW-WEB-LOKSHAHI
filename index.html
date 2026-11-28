@@ -66,12 +66,18 @@
           }
         } catch (e) {}
 
-        // Gracefully catch and prevent unhandled rejections from Vite WebSocket HMR client in preview sandbox
+        // Gracefully catch and prevent unhandled rejections and errors from Vite WebSocket HMR client in preview sandbox
         window.addEventListener('unhandledrejection', function(event) {
           if (event.reason && (String(event.reason.message || event.reason).includes('WebSocket closed without opened') || String(event.reason.message || event.reason).includes('WebSocket'))) {
             event.preventDefault();
           }
         });
+        window.addEventListener('error', function(event) {
+          if (event.message && (event.message.includes('WebSocket') || event.message.includes('WebSocket closed without opened'))) {
+            event.preventDefault();
+            return true;
+          }
+        }, true);
       })();
     </script>
     <div id="root"></div>

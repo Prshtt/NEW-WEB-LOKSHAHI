@@ -5,7 +5,7 @@ import {
   KeyRound, Users, AlertCircle, Loader2, ArrowLeft, RefreshCw, Upload,
   Share2, Radio, FolderPlus, Tag, Check, ExternalLink, Globe,
   Megaphone, PhoneCall, MessageCircle, Sparkles, Building2,
-  Database, Cloud, Copy
+  Database, Cloud, Copy, Activity
 } from 'lucide-react';
 import { NewsArticle, Category, AdminUser, DashboardStats, Language, Advertisement } from '../types';
 import { MAHARASHTRA_DISTRICTS, getT } from '../i18n/translations';
@@ -28,6 +28,7 @@ import {
 } from '../services/supabaseClient';
 import { optimizeForSocialPreview } from '../utils/imageOptimizer';
 import { RichTextEditor } from './RichTextEditor';
+import { SystemDiagnosticsPanel } from './SystemDiagnosticsPanel';
 
 interface AdminDashboardProps {
   categories: Category[];
@@ -59,7 +60,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [passwordChangeError, setPasswordChangeError] = useState<string | null>(null);
 
   // Navigation Tab
-  const [activeTab, setActiveTab] = useState<'overview' | 'allNews' | 'addNews' | 'categories' | 'ads' | 'settings'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'allNews' | 'addNews' | 'categories' | 'ads' | 'diagnostics' | 'settings'>('overview');
 
   // Stats & Articles State
   const [stats, setStats] = useState<DashboardStats | null>(null);
@@ -1177,6 +1178,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             >
               <Megaphone className="w-4 h-4 text-amber-500 dark:text-amber-400" />
               <span>स्थानिक जाहिराती ({adsList.length})</span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('diagnostics')}
+              className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer ${
+                activeTab === 'diagnostics'
+                  ? 'bg-purple-600 text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800'
+              }`}
+            >
+              <Activity className="w-4 h-4 text-purple-400" />
+              <span>System Diagnostics</span>
             </button>
 
             <button
@@ -2910,6 +2923,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </form>
                 </div>
               </div>
+            )}
+
+            {/* TAB: SYSTEM DIAGNOSTICS & DB HEALTH */}
+            {activeTab === 'diagnostics' && (
+              <SystemDiagnosticsPanel />
             )}
 
           </div>
