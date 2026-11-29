@@ -27,15 +27,39 @@ function isAdminPath(pathname: string, hash: string = ''): boolean {
   return clean === '/admin' || clean.startsWith('/admin/') || hash === '#admin';
 }
 
-function extractArticleSlug(pathname: string): string {
-  if (!pathname.startsWith('/article/')) return '';
-  const raw = pathname.replace(/^\/article\//, '').replace(/\/+$/, '');
-  if (!raw) return '';
-  try {
-    return decodeURIComponent(raw);
-  } catch {
-    return raw;
+function extractArticleSlug(pathname: string, search: string = '', hash: string = ''): string {
+  if (pathname.startsWith('/article/')) {
+    const raw = pathname.replace(/^\/article\//, '').replace(/\/+$/, '');
+    if (raw) {
+      try {
+        return decodeURIComponent(raw);
+      } catch {
+        return raw;
+      }
+    }
   }
+  if (search) {
+    const params = new URLSearchParams(search);
+    const qArt = params.get('__article') || params.get('article') || params.get('slug');
+    if (qArt) {
+      try {
+        return decodeURIComponent(qArt);
+      } catch {
+        return qArt;
+      }
+    }
+  }
+  if (hash && hash.startsWith('#/article/')) {
+    const raw = hash.replace('#/article/', '').replace(/\/+$/, '');
+    if (raw) {
+      try {
+        return decodeURIComponent(raw);
+      } catch {
+        return raw;
+      }
+    }
+  }
+  return '';
 }
 
 function extractCategorySlug(pathname: string, search: string = ''): string {
@@ -100,7 +124,7 @@ export default function App() {
   
   // Initial article resolution: use server-injected SSR payload if present on /article/:slug
   const [currentArticle, setCurrentArticle] = useState<NewsArticle | null>(() => {
-    if (typeof window !== 'undefined' && extractArticleSlug(window.location.pathname)) {
+    if (typeof window !== 'undefined' && extractArticleSlug(window.location.pathname, window.location.search, window.location.hash)) {
       const preloaded = (window as any).__PRELOADED_ARTICLE__;
       if (preloaded && preloaded.title_mr) {
         return preloaded as NewsArticle;
@@ -109,7 +133,7 @@ export default function App() {
     return null;
   });
   const [loadingArticle, setLoadingArticle] = useState<boolean>(() => {
-    if (typeof window !== 'undefined' && extractArticleSlug(window.location.pathname)) {
+    if (typeof window !== 'undefined' && extractArticleSlug(window.location.pathname, window.location.search, window.location.hash)) {
       const preloaded = (window as any).__PRELOADED_ARTICLE__;
       return !(preloaded && preloaded.title_mr);
     }
@@ -199,7 +223,8 @@ export default function App() {
     const reqSeq = ++fetchSeqRef.current;
     const pathname = typeof window !== 'undefined' ? window.location.pathname : '';
     const hash = typeof window !== 'undefined' ? window.location.hash : '';
-    const slug = extractArticleSlug(pathname);
+    const search = typeof window !== 'undefined' ? window.location.search : '';
+    const slug = extractArticleSlug(pathname, search, hash);
     const isArticleRoute = Boolean(slug);
 
     try {
@@ -241,7 +266,7 @@ export default function App() {
       if (isAdminPath(pathname, hash)) {
         setIsAdminOpen(true);
       } else if (isArticleRoute) {
-        if (typeof window !== 'undefined' && extractArticleSlug(window.location.pathname) !== slug) {
+        if (typeof window !== 'undefined' && extractArticleSlug(window.location.pathname, window.location.search, window.location.hash) !== slug) {
           return;
         }
         if (articleRes.status === 'fulfilled') {
@@ -334,7 +359,7 @@ export default function App() {
       setIsAdminOpen(false);
       setArticleError(null);
 
-      const slug = extractArticleSlug(pathname);
+      const slug = extractArticleSlug(pathname, window.location.search, window.location.hash);
       if (slug) {
         let alreadyShowingSame = false;
         setCurrentArticle((prev) => {
@@ -487,7 +512,7 @@ export default function App() {
     setLoadingArticle(true);
     try {
       const detail = await fetchArticle(targetSlug);
-      if (typeof window !== 'undefined' && extractArticleSlug(window.location.pathname) !== targetSlug) {
+      if (typeof window !== 'undefined' && extractArticleSlug(window.location.pathname, window.location.search, window.location.hash) !== targetSlug) {
         return;
       }
       if (detail && detail.article) {
@@ -610,7 +635,7 @@ export default function App() {
 
   const topAd = adsEnabled ? ads.find((a) => a.placement === 'top_banner') : undefined;
   const sidebarAd = adsEnabled ? ads.find((a) => a.placement === 'sidebar') : undefined;
-  const isArticlePathRoute = typeof window !== 'undefined' && Boolean(extractArticleSlug(window.location.pathname));
+  const isArticlePathRoute = typeof window !== 'undefined' && Boolean(extractArticleSlug(window.location.pathname, window.location.search, window.location.hash));
 
   return (
     <div className="min-h-screen flex flex-col bg-white dark:bg-[#101318] text-slate-900 dark:text-slate-100 transition-colors duration-200">
@@ -631,7 +656,7 @@ export default function App() {
           if (q.trim() !== '') {
             setCurrentArticle(null);
             setLoadingArticle(false);
-            if (typeof window !== 'undefined' && extractArticleSlug(window.location.pathname)) {
+            if (typeof window !== 'undefined' && extractArticleSlug(window.location.pathname, window.location.search, window.location.hash)) {
               window.history.pushState(null, '', '/');
             }
           }

@@ -16,6 +16,44 @@ export const DEFAULT_CATEGORIES: Category[] = [
 
 export const DEFAULT_ARTICLES: NewsArticle[] = [
   {
+    id: 0,
+    slug: 'baramati-power-marathon-tribute-ajit-pawar',
+    title_mr: 'दिवंगत अजितदादांच्या स्मृतींना अभिवादन; हजारो धावपटूंच्या सहभागाने बारामती पॉवर मॅरेथॉन उत्साहात संपन्न!',
+    title_en: 'Baramati Power Marathon: Thousands of Runners Pay Tribute to Late Ajit Pawar at the 4th Edition',
+    description_mr: 'सुनेत्रा पवार आणि कृषिमंत्री दत्तात्रय भरणे यांच्या उपस्थितीत हिरवा झेंडा दाखवून शुभारंभ; ४२ आणि २१ किलोमीटरसह फन रनला जोरदार प्रतिसाद.',
+    description_en: 'Thousands of runners participated in the 4th Baramati Power Marathon dedicated to late Ajit Pawar, flagged off by Deputy CM Sunetra Pawar and Agriculture Minister Dattatray Bharne.',
+    content_mr: `बारामती | प्रतिनिधी
+
+बारामतीच्या क्रीडा नगरीत आयोजित चौथ्या बारामती पॉवर मॅरेथॉनला हजारो धावपटूंच्या उत्स्फूर्त सहभागामुळे उत्साहपूर्ण वातावरणात सुरुवात झाली. महाराष्ट्र राज्याच्या उपमुख्यमंत्री सुनेत्रा पवार आणि राज्याचे कृषिमंत्री दत्तात्रय भरणे यांच्या प्रमुख उपस्थितीत मान्यवरांच्या हस्ते हिरवा झेंडा दाखवून मॅरेथॉनचा शुभारंभ करण्यात आला.
+
+यंदाच्या मॅरेथॉनमध्ये ४२ किलोमीटरची फुल मॅरेथॉन, २१ किलोमीटरची हाफ मॅरेथॉन तसेच फन रन अशा विविध प्रकारांचे आयोजन करण्यात आले होते. यामध्ये महिला, पुरुष आणि विविध वयोगटांतील हजारो धावपटूंनी उत्स्फूर्त सहभाग नोंदवत आपल्या धावण्याच्या कौशल्याचे प्रदर्शन केले. बारामतीसह विविध भागांतून आलेल्या धावपटूंमुळे संपूर्ण परिसरात क्रीडामय वातावरण निर्माण झाले.
+
+विशेष म्हणजे, यंदाची चौथी बारामती पॉवर मॅरेथॉन दिवंगत उपमुख्यमंत्री अजितदादा पवार यांच्या स्मृतींना समर्पित करण्यात आली होती. त्यामुळे या मॅरेथॉनला केवळ क्रीडा स्पर्धेचे स्वरूप न राहता भावनिक आणि स्मरणीय स्वरूप प्राप्त झाले. मॅरेथॉनदरम्यान अजितदादांच्या आठवणींना उजाळा देत उपस्थित मान्यवर, आयोजक आणि धावपटूंनी त्यांच्या स्मृतींना अभिवादन केले.
+
+क्रीडा, आरोग्य आणि सामाजिक एकतेचा संदेश देणाऱ्या या उपक्रमातून बारामतीची क्रीडा संस्कृती पुन्हा एकदा अधोरेखित झाली. दिवंगत अजितदादांच्या स्मृतींना अभिवादन करत हजारो धावपटूंच्या सहभागाने चौथी बारामती पॉवर मॅरेथॉन संस्मरणीय ठरली.`,
+    content_en: `Baramati: The 4th Baramati Power Marathon commenced with immense enthusiasm in the sports city of Baramati, featuring thousands of runners. Deputy Chief Minister Sunetra Pawar and Agriculture Minister Dattatray Bharne flagged off the event, which included a full 42km marathon, 21km half marathon, and fun run.
+
+This year's 4th Baramati Power Marathon was specially dedicated to the memory of late Deputy Chief Minister Ajit Dada Pawar. Participants, organizers, and dignitaries paid heartfelt tributes to Ajit Dada, recalling his visionary contributions.
+
+Promoting sports, health, and social unity, the event once again highlighted Baramati's vibrant sports culture.`,
+    category_slug: 'sports',
+    category_name_mr: 'क्रीडा',
+    category_name_en: 'Sports',
+    district: 'बारामती',
+    featured_image: '/assets/aistudio/WhatsApp_Image_2026-11-29_at_3.58.33_PM_cdabdd00.jpeg',
+    author_name: 'विशेष प्रतिनिधी, बारामती',
+    tags: '#BaramatiPowerMarathon #AjitPawar #SunetraPawar #Baramati #LokshahiLiveNews #Marathon2026 #RunningEvent #MaharashtraNews #SportsNews #TributeToAjitDada',
+    seo_title: 'बारामती पॉवर मॅरेथॉन संपन्न | Lokshahi Live News',
+    seo_description: 'सुनेत्रा पवार व कृषिमंत्री दत्तात्रय भरणे यांच्या उपस्थितीत बारामती पॉवर मॅरेथॉन उत्साहात संपन्न.',
+    social_title: 'दिवंगत अजितदादांच्या स्मृतींना अभिवादन; बारामती पॉवर मॅरेथॉन संपन्न',
+    social_description: 'हजारो धावपटूंच्या सहभागाने बारामतीत चौथी पॉवर मॅरेथॉन उत्साहात पार पडली.',
+    is_published: 1,
+    is_breaking: 1,
+    is_featured: 1,
+    views_count: 5420,
+    published_at: new Date().toISOString(),
+  },
+  {
     id: 1,
     slug: 'maharashtra-cabinet-major-infrastructure-decisions',
     title_mr: 'महाराष्ट्र मंत्रिमंडळाचे मोठे निर्णय: राज्यातील महत्त्वाच्या पायाभूत विकास प्रकल्पांना मंजुरी',
