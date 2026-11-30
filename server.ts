@@ -12,6 +12,7 @@ import * as schema from './src/db/schema.ts';
 import { seedCloudSqlDatabase } from './src/db/seed.ts';
 import { eq, desc, and, or, ilike, count as drizzleCount, sql, gte } from 'drizzle-orm';
 import { slugify, stripHtml } from './src/utils/newsUtils.ts';
+import { getLocalArticles } from './api/_jsonStore.ts';
 
 dotenv.config();
 
@@ -1843,6 +1844,7 @@ app.post('/api/settings', authMiddleware, async (req: AuthRequest, res: Response
             set: { value: String(val), updatedAt: new Date() },
           });
       }
+      broadcastArticleSync();
       return res.json({ success: true, message: 'Settings saved' });
     }
 
@@ -1855,6 +1857,7 @@ app.post('/api/settings', authMiddleware, async (req: AuthRequest, res: Response
       for (const [key, val] of Object.entries(obj)) upsert.run(key, String(val));
     });
     runAll(settings);
+    broadcastArticleSync();
     return res.json({ success: true, message: 'Settings saved' });
   } catch (err: any) {
     console.error('Settings save error:', err);
@@ -2310,36 +2313,53 @@ async function findArticleForSsr(rawSlug: string): Promise<any | null> {
   const isNum = /^\d+$/.test(decodedSlug);
   const idNum = isNum ? parseInt(decodedSlug, 10) : -1;
 
-  if (usePg) {
-    const condition = isNum
-      ? or(eq(schema.newsArticles.id, idNum), eq(schema.newsArticles.slug, decodedSlug), eq(schema.newsArticles.slug, rawSlug))
-      : or(eq(schema.newsArticles.slug, decodedSlug), eq(schema.newsArticles.slug, rawSlug));
+  let article: any = null;
 
-    const rows = await pgDb.select().from(schema.newsArticles).where(condition).limit(1);
-    if (rows.length === 0) return null;
-    const mapped = mapPgArticle(rows[0]);
-    const catRows = await pgDb
-      .select()
-      .from(schema.categories)
-      .where(eq(schema.categories.slug, rows[0].categorySlug))
-      .limit(1);
-    if (catRows[0]) {
-      mapped.category_name_mr = mapped.category_name_mr || catRows[0].nameMr;
-      mapped.category_name_en = mapped.category_name_en || catRows[0].nameEn;
-    }
-    return mapped;
+  if (usePg) {
+    try {
+      const condition = isNum
+        ? or(eq(schema.newsArticles.id, idNum), eq(schema.newsArticles.slug, decodedSlug), eq(schema.newsArticles.slug, rawSlug))
+        : or(eq(schema.newsArticles.slug, decodedSlug), eq(schema.newsArticles.slug, rawSlug));
+
+      const rows = await pgDb.select().from(schema.newsArticles).where(condition).limit(1);
+      if (rows.length > 0) {
+        article = mapPgArticle(rows[0]);
+        const catRows = await pgDb
+          .select()
+          .from(schema.categories)
+          .where(eq(schema.categories.slug, rows[0].categorySlug))
+          .limit(1);
+        if (catRows[0]) {
+          article.category_name_mr = article.category_name_mr || catRows[0].nameMr;
+          article.category_name_en = article.category_name_en || catRows[0].nameEn;
+        }
+      }
+    } catch (e) {}
   }
 
-  return (
-    sqliteDb
-      .prepare(
-        `SELECT n.*, c.name_mr as category_name_mr, c.name_en as category_name_en
-         FROM news_articles n
-         LEFT JOIN categories c ON n.category_slug = c.slug
-         WHERE n.slug = ? OR n.slug = ? OR n.id = ?`
-      )
-      .get(rawSlug, decodedSlug, decodedSlug) || null
-  );
+  if (!article) {
+    try {
+      article = sqliteDb
+        .prepare(
+          `SELECT n.*, c.name_mr as category_name_mr, c.name_en as category_name_en
+           FROM news_articles n
+           LEFT JOIN categories c ON n.category_slug = c.slug
+           WHERE n.slug = ? OR n.slug = ? OR n.id = ?`
+        )
+        .get(rawSlug, decodedSlug, decodedSlug) || null;
+    } catch (e) {}
+  }
+
+  if (!article) {
+    try {
+      const localArticles = getLocalArticles();
+      article = localArticles.find(
+        (a) => String(a.id) === String(decodedSlug) || a.slug === decodedSlug || a.slug === rawSlug
+      ) || null;
+    } catch (e) {}
+  }
+
+  return article;
 }
 
 // Social Preview Metadata Debugger (JSON)
