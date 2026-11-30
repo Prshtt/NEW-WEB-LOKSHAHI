@@ -107,32 +107,29 @@ export function generateWhatsAppCaption(article: NewsArticle, lang: Language = '
   );
 
   const articleUrl = getCleanArticleUrl(article);
-  const district = article.district && article.district !== 'महाराष्ट्र' ? article.district : '';
-  const locationTag = district ? `[ ${district} ] ` : '';
   const channelUrl = getWhatsAppChannelUrl();
 
   if (isEnglish) {
     return [
-      `🔥 *...LOKSHAHI LIVE NEWS NEWS...* ✍️`,
+      `📰 *...LOKSHAHI LIVE NEWS NEWS...* ✍️`,
       ``,
-      `*${locationTag}${headline}*`,
+      `*${headline}*`,
       ``,
-      `👉 *Read Full Story (سविस्तर वाचा) 👇*`,
+      `👉 *Read Full Story (सविस्तर वाचा) 👇*`,
       `${articleUrl}`,
       ``,
       `📲 *Click link below to join Lokshahi Live News WhatsApp Channel/Group:* 👇`,
       `${channelUrl}`,
       ``,
-      `📰 *LOKSHAHI LIVE NEWS*`,
-      `· LOKSHAHI LIVE NEWS`,
+      `📰 *LOKSHAHI LIVE NEWS | LOKSHAHI LIVE NEWS*`,
       `The Voice of Democracy, Trust of the People!`,
     ].join('\n');
   }
 
   return [
-    `🔥 *...लोकशाही LIVE NEWS बातमी...* ✍️`,
+    `📰 *...लोकशाही LIVE NEWS बातमी...* ✍️`,
     ``,
-    `*${locationTag}${headline}*`,
+    `*${headline}*`,
     ``,
     `👉 *सविस्तर बातमी वाचा (वाचा सविस्तर) 👇*`,
     `${articleUrl}`,
@@ -140,8 +137,7 @@ export function generateWhatsAppCaption(article: NewsArticle, lang: Language = '
     `📲 *लोकशाही LIVE NEWS च्या व्हॉट्सअॅप ग्रुप मध्ये समाविष्ट होण्यासाठी खालील लिंकवर क्लिक करा 👇*`,
     `${channelUrl}`,
     ``,
-    `📰 *लोकशाही LIVE NEWS*`,
-    `· LOKSHAHI LIVE NEWS`,
+    `📰 *लोकशाही LIVE NEWS | LOKSHAHI LIVE NEWS*`,
     `लोकशाहीचा आवाज, जनतेचा विश्वास!`,
   ].join('\n');
 }

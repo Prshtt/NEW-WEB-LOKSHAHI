@@ -1,8 +1,9 @@
 import React from 'react';
 import { Eye, Clock, MapPin, ArrowRight } from 'lucide-react';
 import { NewsArticle, Language } from '../types';
-import { formatNewsDate, truncateText } from '../utils/newsUtils';
+import { formatNewsDate } from '../utils/newsUtils';
 import { getT } from '../i18n/translations';
+import { getCleanArticleUrl } from '../services/shareService';
 
 interface NewsCardProps {
   article: NewsArticle;
@@ -40,12 +41,14 @@ export const NewsCard: React.FC<NewsCardProps> = ({
     ? (article.category_name_mr || article.category_slug) 
     : (article.category_name_en || article.category_slug);
   const imgSrc = safeImgSrc(article.featured_image);
+  const articleUrl = getCleanArticleUrl(article);
 
   if (variant === 'compact') {
     return (
-      <div 
-        onClick={() => onSelect(article)}
-        className="group flex items-start gap-3 p-2.5 rounded-lg bg-white dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-800 hover:border-[#0737A5] dark:hover:border-blue-500 cursor-pointer transition shadow-2xs"
+      <a 
+        href={articleUrl}
+        onClick={(e) => { e.preventDefault(); onSelect(article); }}
+        className="group flex items-start gap-3 p-2.5 rounded-lg bg-white dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-800 hover:border-[#0737A5] dark:hover:border-blue-500 cursor-pointer transition shadow-2xs block"
       >
         <div className="relative w-20 h-16 shrink-0 rounded overflow-hidden bg-slate-200 dark:bg-slate-700">
           <img
@@ -70,15 +73,16 @@ export const NewsCard: React.FC<NewsCardProps> = ({
             {title}
           </h4>
         </div>
-      </div>
+      </a>
     );
   }
 
   if (variant === 'horizontal') {
     return (
-      <div
-        onClick={() => onSelect(article)}
-        className="group flex flex-col sm:flex-row gap-4 p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-[#0737A5] dark:hover:border-blue-500 hover:shadow-md cursor-pointer transition"
+      <a
+        href={articleUrl}
+        onClick={(e) => { e.preventDefault(); onSelect(article); }}
+        className="group flex flex-col sm:flex-row gap-4 p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-[#0737A5] dark:hover:border-blue-500 hover:shadow-md cursor-pointer transition block"
       >
         <div className="sm:w-1/3 aspect-16/10 rounded-lg overflow-hidden shrink-0 bg-slate-200 dark:bg-slate-800 relative">
           <img
@@ -124,15 +128,16 @@ export const NewsCard: React.FC<NewsCardProps> = ({
             </span>
           </div>
         </div>
-      </div>
+      </a>
     );
   }
 
   // Vertical card (default)
   return (
-    <article
-      onClick={() => onSelect(article)}
-      className="group flex flex-col rounded-xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-[#0737A5] dark:hover:border-blue-500 hover:shadow-lg transition-all duration-300 cursor-pointer"
+    <a
+      href={articleUrl}
+      onClick={(e) => { e.preventDefault(); onSelect(article); }}
+      className="group flex flex-col rounded-xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-[#0737A5] dark:hover:border-blue-500 hover:shadow-lg transition-all duration-300 cursor-pointer block"
     >
       <div className="relative aspect-16/10 overflow-hidden bg-slate-200 dark:bg-slate-800">
         <img
@@ -185,6 +190,6 @@ export const NewsCard: React.FC<NewsCardProps> = ({
           </span>
         </div>
       </div>
-    </article>
+    </a>
   );
 };

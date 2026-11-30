@@ -144,12 +144,6 @@ export const Footer: React.FC<FooterProps> = ({
                 </a>
               </div>
               <div className="flex items-start gap-2.5">
-                <Phone className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                <a href="tel:+917020708718" className="hover:text-white transition">
-                  +91 70207 08718
-                </a>
-              </div>
-              <div className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-blue-500 shrink-0 mt-0.5" />
                 <span>
                   {lang === 'mr' 
