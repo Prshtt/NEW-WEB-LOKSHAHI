@@ -5,7 +5,7 @@ import {
 import { 
   fetchNews, fetchArticle, fetchCategories, fetchAds, fetchSettings, trackAdClick, fetchNewsMeta
 } from './services/api';
-import { DEFAULT_CATEGORIES } from './data/initialNewsData';
+import { DEFAULT_CATEGORIES, DEFAULT_ARTICLES } from './data/initialNewsData';
 import { getT, MAHARASHTRA_DISTRICTS } from './i18n/translations';
 import { Header } from './components/Header';
 import { BreakingTicker } from './components/BreakingTicker';
@@ -122,23 +122,37 @@ export default function App() {
   const [categoryDistrict, setCategoryDistrict] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   
-  // Initial article resolution: use server-injected SSR payload if present on /article/:slug
+  // Initial article resolution: instant lookup from preloaded, default articles, or localStorage cache
   const [currentArticle, setCurrentArticle] = useState<NewsArticle | null>(() => {
-    if (typeof window !== 'undefined' && extractArticleSlug(window.location.pathname, window.location.search, window.location.hash)) {
-      const preloaded = (window as any).__PRELOADED_ARTICLE__;
-      if (preloaded && preloaded.title_mr) {
-        return preloaded as NewsArticle;
+    if (typeof window !== 'undefined') {
+      const slug = extractArticleSlug(window.location.pathname, window.location.search, window.location.hash);
+      if (slug) {
+        const preloaded = (window as any).__PRELOADED_ARTICLE__;
+        if (preloaded && preloaded.title_mr) {
+          return preloaded as NewsArticle;
+        }
+        const found = DEFAULT_ARTICLES.find(
+          (a) => a.slug === slug || String(a.id) === slug || encodeURIComponent(a.slug) === slug
+        );
+        if (found) return found as NewsArticle;
+
+        try {
+          const cached = localStorage.getItem('lokshahi_all_articles');
+          if (cached) {
+            const parsed = JSON.parse(cached);
+            if (Array.isArray(parsed)) {
+              const cachedFound = parsed.find(
+                (a) => a.slug === slug || String(a.id) === slug || encodeURIComponent(a.slug) === slug
+              );
+              if (cachedFound) return cachedFound as NewsArticle;
+            }
+          }
+        } catch {}
       }
     }
     return null;
   });
-  const [loadingArticle, setLoadingArticle] = useState<boolean>(() => {
-    if (typeof window !== 'undefined' && extractArticleSlug(window.location.pathname, window.location.search, window.location.hash)) {
-      const preloaded = (window as any).__PRELOADED_ARTICLE__;
-      return !(preloaded && preloaded.title_mr);
-    }
-    return false;
-  });
+  const [loadingArticle, setLoadingArticle] = useState<boolean>(false);
   const [relatedArticles, setRelatedArticles] = useState<NewsArticle[]>([]);
   const [isAdminOpen, setIsAdminOpen] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
