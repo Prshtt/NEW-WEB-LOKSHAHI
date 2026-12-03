@@ -31,8 +31,9 @@ $article = null;
 // Search all possible SQLite database paths
 $dbCandidates = [
     __DIR__ . '/api/data/news_database.db',
-    __DIR__ . '/data/lokshahi_news.db',
+    __DIR__ . '/api/data/lokshahi_news.db',
     __DIR__ . '/data/news_database.db',
+    __DIR__ . '/data/lokshahi_news.db',
     dirname(__DIR__) . '/data/lokshahi_news.db',
     dirname(__DIR__) . '/data/news_database.db',
     __DIR__ . '/news_database.db',

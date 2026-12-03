@@ -103,7 +103,7 @@ export async function ensureCloudSqlTables() {
     `);
   } catch (err: any) {
     if (String(err?.message || '').includes('permission denied')) {
-      console.warn('Notice: Database user lacks DDL creation privileges (permission denied for schema public). Assuming tables are pre-created.');
+      // Tables are pre-created; suppress non-breaking DDL notice
     } else {
       console.warn('Error creating Cloud SQL tables:', err?.message || err);
     }

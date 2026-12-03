@@ -93,7 +93,18 @@ export default function App() {
 
   // Portal State - Synchronized live from centralized Cloud SQL database
   const [categories, setCategories] = useState<Category[]>(DEFAULT_CATEGORIES);
-  const [allArticles, setAllArticles] = useState<NewsArticle[]>([]);
+  const [allArticles, setAllArticles] = useState<NewsArticle[]>(() => {
+    try {
+      const cached = localStorage.getItem('lokshahi_all_articles');
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed.filter((a: any) => a.is_published === 1);
+        }
+      }
+    } catch {}
+    return DEFAULT_ARTICLES.filter((a) => a.is_published === 1);
+  });
   const [ads, setAds] = useState<Advertisement[]>([]);
   const [adsEnabled, setAdsEnabled] = useState<boolean>(() => {
     try {
@@ -108,7 +119,7 @@ export default function App() {
     return true;
   });
   const [settingsLoaded, setSettingsLoaded] = useState<boolean>(false);
-  const [loadingNews, setLoadingNews] = useState<boolean>(true);
+  const [loadingNews, setLoadingNews] = useState<boolean>(false);
   const [portalError, setPortalError] = useState<string | null>(null);
   const [articleError, setArticleError] = useState<string | null>(null);
 
