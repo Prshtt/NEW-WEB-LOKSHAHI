@@ -74,10 +74,6 @@ export function getPgPool(): Pool | null {
     }
 
     global._vercelPgPool = new Pool(config);
-    // Ensure UTF-8 client encoding so Devanagari (Marathi) text is stored/retrieved correctly
-    global._vercelPgPool.on('connect', (client: any) => {
-      client.query("SET client_encoding = 'UTF8'").catch(() => {});
-    });
     global._vercelPgPool.on('error', (err: any) => {
       if (err?.message?.includes('Connection terminated unexpectedly') || err?.code === 'ECONNRESET') {
         console.warn('Notice: Idle SQL connection closed by database server (will auto-reconnect).');
