@@ -45,8 +45,10 @@ export function getPgPool(): Pool | null {
         connStr.includes('localhost') ||
         connStr.includes('127.0.0.1') ||
         connStr.includes('sslmode=disable');
+      // Strip sslmode from URL so pg uses our ssl config object instead
+      const cleanUrl = isLocal ? connStr : connStr.replace(/([?&])sslmode=[^&]*/g, '$1').replace(/[?&]+$/, '').replace(/\?&/, '?');
       config = {
-        connectionString: connStr,
+        connectionString: cleanUrl,
         max: 3,
         connectionTimeoutMillis: 15000,
         ...(isLocal ? {} : { ssl: { rejectUnauthorized: false } }),
