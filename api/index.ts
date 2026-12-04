@@ -128,6 +128,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(200).json({ ok: true, database: 'cloudsql-postgresql', timestamp: new Date().toISOString() });
     }
 
+    if (routePath === '/debug-env' && method === 'GET') {
+      return res.status(200).json({
+        has_DATABASE_URL: !!process.env.DATABASE_URL,
+        has_POSTGRES_URL: !!process.env.POSTGRES_URL,
+        has_SQL_HOST: !!process.env.SQL_HOST,
+        has_POSTGRES_HOST: !!process.env.POSTGRES_HOST,
+        NODE_ENV: process.env.NODE_ENV,
+        pool_configured: isPgConfigured(),
+      });
+    }
+
     /* ---------- ADMIN AUTH ---------- */
     if (routePath === '/admin/login' && method === 'POST') {
       const body = await parseJsonBody(req);

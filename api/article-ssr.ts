@@ -104,13 +104,30 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (result.rows.length > 0) {
         article = result.rows[0];
       }
-      if (article && article.is_published !== 1) {
+      if (article && Number(article.is_published) !== 1) {
         isAdmin = Boolean(await resolveVercelAdmin(req, pool));
       }
     } catch (e) {
       console.error('Vercel SSR DB lookup error:', e);
+      // DB failed — fall through to internal API fallback below
     }
-  } else if (!pool && process.env.BACKEND_API_URL && decodedSlug) {
+  }
+
+  // If DB query failed or pool unavailable, call internal /api/news/:slug
+  if (!article && decodedSlug) {
+    try {
+      const internalBase = `${proto}://${host}`;
+      const resp = await fetch(`${internalBase}/api/news/${encodeURIComponent(decodedSlug)}`);
+      if (resp.ok) {
+        const json = await resp.json();
+        article = json?.article || null;
+      }
+    } catch (e) {
+      console.error('SSR internal API fallback error:', e);
+    }
+  }
+
+  if (!article && !pool && process.env.BACKEND_API_URL && decodedSlug) {
     try {
       const backendBase = process.env.BACKEND_API_URL.trim().replace(/\/+$/, '');
       const resp = await fetch(`${backendBase}/api/news/${encodeURIComponent(decodedSlug)}`);
