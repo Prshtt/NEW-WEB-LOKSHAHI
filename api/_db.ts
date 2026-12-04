@@ -51,6 +51,7 @@ export function getPgPool(): Pool | null {
         connectionString: cleanUrl,
         max: 3,
         connectionTimeoutMillis: 15000,
+        options: '--client_encoding=UTF8',
         ...(isLocal ? {} : { ssl: { rejectUnauthorized: false } }),
       };
     } else {
@@ -348,6 +349,7 @@ export async function queryWithRetry(pool: Pool, text: string, params?: any[]): 
             await global._vercelPgPool.end();
           } catch (e) {}
           global._vercelPgPool = undefined;
+          global._vercelSchemaReady = undefined;
         }
         const freshPool = getPgPool();
         if (freshPool) {
