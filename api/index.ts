@@ -111,12 +111,27 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   // Early diagnostic — no pool needed
   if (routePath === '/db-check' && method === 'GET') {
+    let dbErr: string | null = null;
+    let dbOk = false;
+    const testPool = getPgPool();
+    if (testPool) {
+      try {
+        await testPool.query('SELECT 1');
+        dbOk = true;
+      } catch (e: any) {
+        dbErr = e?.message || String(e);
+      }
+    }
     return res.status(200).json({
       has_DATABASE_URL: !!process.env.DATABASE_URL,
       has_POSTGRES_URL: !!process.env.POSTGRES_URL,
       has_POSTGRES_HOST: !!process.env.POSTGRES_HOST,
       has_SQL_HOST: !!process.env.SQL_HOST,
+      has_PRISMA_URL: !!process.env.POSTGRES_PRISMA_URL,
       pool_configured: isPgConfigured(),
+      pool_created: !!testPool,
+      db_query_ok: dbOk,
+      db_error: dbErr,
       NODE_ENV: process.env.NODE_ENV,
     });
   }
