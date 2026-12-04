@@ -2,17 +2,7 @@ import crypto from 'crypto';
 import path from 'path';
 import fs from 'fs';
 import { DEFAULT_ARTICLES, DEFAULT_CATEGORIES, DEFAULT_ADS } from '../src/data/initialNewsData.ts';
-import {
-  getLocalArticles,
-  saveLocalArticles,
-  addLocalArticle,
-  updateLocalArticle,
-  deleteLocalArticle,
-  getLocalImage,
-  saveLocalImage,
-  getLocalCategories,
-  getLocalAds,
-} from './_jsonStore.ts';
+
 import {
   type VercelRequest,
   type VercelResponse,
@@ -578,46 +568,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         if (ins.rows.length > 0) {
           savedArticle = ins.rows[0];
         }
-      } catch (dbErr) {
-        console.warn('DB article insert warning, saving to local JSON store:', dbErr);
+      } catch (dbErr: any) {
+        console.error('DB article insert error:', dbErr);
+        return res.status(500).json({ error: 'बातमी जतन होऊ शकली नाही: ' + (dbErr?.message || 'Database error') });
       }
 
-      const articlePayload = {
-        slug: uniqueSlug,
-        title_mr: resolvedTitleMr,
-        title_en: resolvedTitleEn,
-        description_mr: resolvedDescMr,
-        description_en: resolvedDescEn,
-        content_mr: resolvedContentMr,
-        content_en: resolvedContentEn,
-        category_slug: cleanCatSlug,
-        category_name_mr: catNameMr,
-        category_name_en: catNameEn,
-        district: String(body.district || 'महाराष्ट्र').trim(),
-        featured_image: cleanImg,
-        author_name: String(body.author_name || 'लोकशाही प्रतिनिधी').trim(),
-        tags: String(body.tags || '').trim(),
-        seo_title: String(body.seo_title || resolvedTitleMr).trim(),
-        seo_description: String(body.seo_description || resolvedDescMr || resolvedTitleMr).trim(),
-        social_title: String(body.social_title || '').trim(),
-        social_description: String(body.social_description || '').trim(),
-        social_image: cleanSocialImg || cleanImg,
-        is_published: isPub,
-        is_breaking: isBrk,
-        is_featured: isFeat,
-        views_count: 0,
-        published_at: new Date().toISOString(),
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      };
-
-      if (!savedArticle) {
-        savedArticle = addLocalArticle(articlePayload);
-      } else {
-        const local = getLocalArticles();
-        local.unshift(savedArticle);
-        saveLocalArticles(local);
-      }
       return res.status(201).json({ success: true, article: savedArticle });
     }
 

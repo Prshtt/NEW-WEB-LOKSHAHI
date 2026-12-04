@@ -177,23 +177,7 @@ export async function fetchNews(params: {
     serverArticles = DEFAULT_ARTICLES;
   }
 
-  let localCustom: NewsArticle[] = [];
-  if (typeof localStorage !== 'undefined') {
-    try {
-      localCustom = JSON.parse(localStorage.getItem('lokshahi_local_custom_articles') || '[]');
-    } catch (e) {}
-  }
-
-  const combined = [...localCustom, ...serverArticles];
-  const seen = new Set();
-  const uniqueArticles = combined.filter((a) => {
-    const key = a.id || a.slug;
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
-
-  let filtered = uniqueArticles;
+  let filtered = serverArticles;
   if (!params.include_drafts) {
     filtered = filtered.filter((a) => a.is_published === 1);
   }
@@ -256,26 +240,7 @@ export async function fetchArticle(
   const authHeaders = getAuthHeader();
   const isAdmin = Object.keys(authHeaders).length > 0;
 
-  // 1. Check local custom articles first
-  if (typeof localStorage !== 'undefined') {
-    try {
-      const localCustom: NewsArticle[] = JSON.parse(localStorage.getItem('lokshahi_local_custom_articles') || '[]');
-      const foundLocal = localCustom.find(
-        (a) => String(a.id) === decoded || a.slug === decoded || decodeURIComponent(a.slug || '') === decoded
-      );
-      if (foundLocal) {
-        if (!isAdmin && foundLocal.is_published === 0) {
-          return { article: null, related: [] };
-        }
-        return {
-          article: foundLocal,
-          related: localCustom.filter((a) => a.id !== foundLocal.id).slice(0, 4),
-        };
-      }
-    } catch (e) {}
-  }
-
-  // 2. Fetch from centralized backend API
+  // Fetch from centralized backend API (PostgreSQL - persistent across all devices)
   const apiBase = getApiBaseUrl();
   const result = await safeJsonFetch<{ article: NewsArticle; related: NewsArticle[] }>(
     `${apiBase}/news/${encodeURIComponent(decoded)}`,
@@ -585,20 +550,10 @@ export async function adminCreateNews(newsData: Partial<NewsArticle>): Promise<N
       notifyCrossTabSync({ article: result.data.article });
       return result.data.article;
     }
-  } catch (e) {
-    console.warn('Server create news API failed, storing in local fallback storage:', e);
+    throw new Error(result.error || 'बातमी जतन होऊ शकली नाही (Article save failed). कृपया पुन्हा प्रयत्न करा.');
+  } catch (e: any) {
+    throw new Error(e?.message || 'बातमी जतन होऊ शकली नाही (Article save failed). कृपया पुन्हा प्रयत्न करा.');
   }
-
-  // Fallback storage in localStorage to guarantee 100% success
-  if (typeof localStorage !== 'undefined') {
-    try {
-      const existing = JSON.parse(localStorage.getItem('lokshahi_local_custom_articles') || '[]');
-      existing.unshift(articlePayload);
-      localStorage.setItem('lokshahi_local_custom_articles', JSON.stringify(existing));
-    } catch (e) {}
-  }
-  notifyCrossTabSync({ article: articlePayload });
-  return articlePayload as NewsArticle;
 }
 
 /**
@@ -622,48 +577,10 @@ export async function adminUpdateNews(
       notifyCrossTabSync({ id, article: result.data.article });
       return result.data.article;
     }
-  } catch (e) {
-    console.warn('Server update news API failed, updating local fallback storage:', e);
+    throw new Error(result.error || 'बातमी अपडेट होऊ शकली नाही (Article update failed).');
+  } catch (e: any) {
+    throw new Error(e?.message || 'बातमी अपडेट होऊ शकली नाही (Article update failed).');
   }
-
-  // Fallback update in localStorage
-  const updatedPayload: NewsArticle = {
-    id,
-    slug: newsData.slug || `article-${id}`,
-    title_mr: newsData.title_mr || '',
-    title_en: newsData.title_en || '',
-    description_mr: newsData.description_mr || '',
-    description_en: newsData.description_en || '',
-    content_mr: newsData.content_mr || '',
-    content_en: newsData.content_en || '',
-    category_slug: newsData.category_slug || 'maharashtra',
-    district: newsData.district || 'महाराष्ट्र',
-    featured_image: newsData.featured_image || '',
-    author_name: newsData.author_name || 'लोकशाही प्रतिनिधी',
-    tags: newsData.tags || '',
-    is_published: newsData.is_published !== undefined ? (newsData.is_published ? 1 : 0) : 1,
-    is_breaking: newsData.is_breaking !== undefined ? (newsData.is_breaking ? 1 : 0) : 0,
-    is_featured: newsData.is_featured !== undefined ? (newsData.is_featured ? 1 : 0) : 0,
-    views_count: newsData.views_count || 0,
-    published_at: newsData.published_at || new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-    ...newsData,
-  } as NewsArticle;
-
-  if (typeof localStorage !== 'undefined') {
-    try {
-      const existing = JSON.parse(localStorage.getItem('lokshahi_local_custom_articles') || '[]');
-      const idx = existing.findIndex((a: any) => String(a.id) === String(id));
-      if (idx !== -1) {
-        existing[idx] = { ...existing[idx], ...updatedPayload };
-      } else {
-        existing.unshift(updatedPayload);
-      }
-      localStorage.setItem('lokshahi_local_custom_articles', JSON.stringify(existing));
-    } catch (e) {}
-  }
-  notifyCrossTabSync({ id, article: updatedPayload });
-  return updatedPayload;
 }
 
 /**
@@ -685,19 +602,10 @@ export async function adminToggleNewsStatus(id: number, is_published: boolean): 
       notifyCrossTabSync({ id, is_published: status });
       return;
     }
-  } catch (e) {}
-
-  if (typeof localStorage !== 'undefined') {
-    try {
-      const existing = JSON.parse(localStorage.getItem('lokshahi_local_custom_articles') || '[]');
-      const idx = existing.findIndex((a: any) => String(a.id) === String(id));
-      if (idx !== -1) {
-        existing[idx].is_published = status;
-        localStorage.setItem('lokshahi_local_custom_articles', JSON.stringify(existing));
-      }
-    } catch (e) {}
+    throw new Error(result.error || 'Status update failed');
+  } catch (e: any) {
+    throw new Error(e?.message || 'Status update failed');
   }
-  notifyCrossTabSync({ id, is_published: status });
 }
 
 /**
@@ -713,16 +621,10 @@ export async function adminDeleteNews(id: number): Promise<void> {
       notifyCrossTabSync({ id, deleted: true });
       return;
     }
-  } catch (e) {}
-
-  if (typeof localStorage !== 'undefined') {
-    try {
-      const existing = JSON.parse(localStorage.getItem('lokshahi_local_custom_articles') || '[]');
-      const filtered = existing.filter((a: any) => String(a.id) !== String(id));
-      localStorage.setItem('lokshahi_local_custom_articles', JSON.stringify(filtered));
-    } catch (e) {}
+    throw new Error(result.error || 'Delete failed');
+  } catch (e: any) {
+    throw new Error(e?.message || 'Delete failed');
   }
-  notifyCrossTabSync({ id, deleted: true });
 }
 
 /**
@@ -740,28 +642,20 @@ export async function adminUploadImage(imageBase64: string, filename?: string): 
     return trimmed;
   }
 
-  try {
-    const apiUrl = `${getApiBaseUrl()}/upload`;
-    const result = await safeJsonFetch<{ success?: boolean; url: string }>(apiUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...getAuthHeader(),
-      },
-      body: JSON.stringify({ imageBase64: trimmed, filename }),
-    });
+  const apiUrl = `${getApiBaseUrl()}/upload`;
+  const result = await safeJsonFetch<{ success?: boolean; url: string }>(apiUrl, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...getAuthHeader(),
+    },
+    body: JSON.stringify({ imageBase64: trimmed, filename }),
+  });
 
-    if (result.ok && result.data?.url) {
-      return result.data.url;
-    }
-  } catch (err) {
-    console.warn('Server image upload failed, using data URI fallback:', err);
+  if (result.ok && result.data?.url) {
+    return result.data.url;
   }
-
-  if (trimmed.startsWith('data:image/')) {
-    return trimmed;
-  }
-  return `data:image/jpeg;base64,${trimmed}`;
+  throw new Error(result.error || 'छायाचित्र अपलोड अयशस्वी (Image upload failed). कृपया पुन्हा प्रयत्न करा.');
 }
 
 export async function adminSaveSettings(settings: Record<string, string>): Promise<void> {
