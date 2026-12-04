@@ -24,9 +24,9 @@ declare global {
 
 export function isPgConfigured(): boolean {
   return Boolean(
+    process.env.POSTGRES_URL ||
     process.env.POSTGRES_URL_NON_POOLING ||
     process.env.DATABASE_URL ||
-    process.env.POSTGRES_URL ||
     (process.env.SQL_HOST && process.env.SQL_USER)
   );
 }
@@ -34,10 +34,13 @@ export function isPgConfigured(): boolean {
 export function getPgPool(): Pool | null {
   if (!isPgConfigured()) return null;
   if (!global._vercelPgPool) {
-    // Prefer non-pooling URL for serverless (avoids pgbouncer parameter issues)
-    const connStr = process.env.POSTGRES_URL_NON_POOLING ||
-                    process.env.DATABASE_URL ||
-                    process.env.POSTGRES_URL;
+    // For Neon on Vercel: prefer POSTGRES_URL (transaction-mode pgbouncer) over
+    // NON_POOLING URL which is session-mode and limited to 15 concurrent connections.
+    // Strip ALL query params from the URL so pg uses the ssl config object instead
+    // of the pgbouncer/sslmode params that pg cannot parse.
+    const connStr = process.env.POSTGRES_URL ||
+                    process.env.POSTGRES_URL_NON_POOLING ||
+                    process.env.DATABASE_URL;
     let config: PoolConfig;
 
     if (connStr) {
@@ -45,11 +48,12 @@ export function getPgPool(): Pool | null {
         connStr.includes('localhost') ||
         connStr.includes('127.0.0.1') ||
         connStr.includes('sslmode=disable');
-      // Strip sslmode from URL so pg uses our ssl config object instead
-      const cleanUrl = isLocal ? connStr : connStr.replace(/([?&])sslmode=[^&]*/g, '$1').replace(/[?&]+$/, '').replace(/\?&/, '?');
+      // Strip ALL query params — pg doesn't understand pgbouncer=true or sslmode
+      const cleanUrl = isLocal ? connStr : connStr.replace(/\?.*$/, '');
       config = {
         connectionString: cleanUrl,
-        max: 3,
+        // max:1 is recommended for serverless (each instance is short-lived)
+        max: 1,
         connectionTimeoutMillis: 15000,
         ...(isLocal ? {} : { ssl: { rejectUnauthorized: false } }),
       };
