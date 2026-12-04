@@ -89,11 +89,74 @@ export async function ensureVercelSchema(pool: Pool): Promise<void> {
       const check = await pool.query(`
         SELECT
           to_regclass('public.admin_users') AS admin_tbl,
-          to_regclass('public.uploaded_images') AS img_tbl
+          to_regclass('public.uploaded_images') AS img_tbl,
+          to_regclass('public.news_articles') AS news_tbl
       `);
-      if (!check.rows[0]?.admin_tbl || !check.rows[0]?.img_tbl) {
+      if (!check.rows[0]?.admin_tbl || !check.rows[0]?.img_tbl || !check.rows[0]?.news_tbl) {
         try {
           await pool.query(`
+            CREATE TABLE IF NOT EXISTS news_articles (
+              id SERIAL PRIMARY KEY,
+              slug TEXT UNIQUE NOT NULL,
+              title_mr TEXT NOT NULL,
+              title_en TEXT NOT NULL DEFAULT '',
+              description_mr TEXT NOT NULL DEFAULT '',
+              description_en TEXT NOT NULL DEFAULT '',
+              content_mr TEXT NOT NULL DEFAULT '',
+              content_en TEXT NOT NULL DEFAULT '',
+              category_slug TEXT NOT NULL DEFAULT 'maharashtra',
+              category_name_mr TEXT,
+              category_name_en TEXT,
+              district TEXT NOT NULL DEFAULT 'महाराष्ट्र',
+              featured_image TEXT NOT NULL DEFAULT '',
+              author_name TEXT NOT NULL DEFAULT 'लोकशाही प्रतिनिधी',
+              tags TEXT DEFAULT '',
+              seo_title TEXT,
+              seo_description TEXT,
+              social_title TEXT,
+              social_description TEXT,
+              social_image TEXT,
+              is_published INTEGER NOT NULL DEFAULT 1,
+              is_breaking INTEGER NOT NULL DEFAULT 0,
+              is_featured INTEGER NOT NULL DEFAULT 0,
+              views_count INTEGER NOT NULL DEFAULT 0,
+              published_at TIMESTAMPTZ DEFAULT NOW(),
+              created_at TIMESTAMPTZ DEFAULT NOW(),
+              updated_at TIMESTAMPTZ DEFAULT NOW()
+            );
+            CREATE TABLE IF NOT EXISTS categories (
+              id SERIAL PRIMARY KEY,
+              slug TEXT UNIQUE NOT NULL,
+              name_mr TEXT NOT NULL,
+              name_en TEXT NOT NULL DEFAULT '',
+              order_index INTEGER NOT NULL DEFAULT 0,
+              is_active INTEGER NOT NULL DEFAULT 1
+            );
+            CREATE TABLE IF NOT EXISTS advertisements (
+              id SERIAL PRIMARY KEY,
+              title TEXT NOT NULL,
+              sponsor_name TEXT,
+              placement TEXT NOT NULL DEFAULT 'article_middle',
+              image_url TEXT NOT NULL,
+              target_url TEXT NOT NULL DEFAULT '#',
+              phone TEXT,
+              whatsapp TEXT,
+              call_to_action TEXT,
+              is_active INTEGER NOT NULL DEFAULT 1,
+              clicks_count INTEGER NOT NULL DEFAULT 0,
+              impressions_count INTEGER NOT NULL DEFAULT 0,
+              created_at TIMESTAMPTZ DEFAULT NOW()
+            );
+            CREATE TABLE IF NOT EXISTS newsletter_subscribers (
+              id SERIAL PRIMARY KEY,
+              email TEXT UNIQUE NOT NULL,
+              subscribed_at TIMESTAMPTZ DEFAULT NOW()
+            );
+            CREATE TABLE IF NOT EXISTS website_settings (
+              key TEXT PRIMARY KEY,
+              value TEXT NOT NULL,
+              updated_at TIMESTAMPTZ DEFAULT NOW()
+            );
             CREATE TABLE IF NOT EXISTS admin_users (
               id SERIAL PRIMARY KEY,
               username TEXT UNIQUE NOT NULL,
