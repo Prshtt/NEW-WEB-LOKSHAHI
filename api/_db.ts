@@ -94,6 +94,19 @@ export async function ensureVercelSchema(pool: Pool): Promise<void> {
           to_regclass('public.uploaded_images') AS img_tbl,
           to_regclass('public.news_articles') AS news_tbl
       `);
+      // Always patch missing columns (safe with IF NOT EXISTS / IF NOT EXISTS semantics)
+      try {
+        await pool.query(`
+            ALTER TABLE public.news_articles ADD COLUMN IF NOT EXISTS category_name_mr TEXT;
+            ALTER TABLE public.news_articles ADD COLUMN IF NOT EXISTS category_name_en TEXT;
+            ALTER TABLE public.news_articles ADD COLUMN IF NOT EXISTS seo_title TEXT;
+            ALTER TABLE public.news_articles ADD COLUMN IF NOT EXISTS seo_description TEXT;
+            ALTER TABLE public.news_articles ADD COLUMN IF NOT EXISTS social_title TEXT;
+            ALTER TABLE public.news_articles ADD COLUMN IF NOT EXISTS social_description TEXT;
+            ALTER TABLE public.news_articles ADD COLUMN IF NOT EXISTS social_image TEXT;
+        `);
+      } catch (_: any) { /* table may not exist yet, that is fine */ }
+
       if (!check.rows[0]?.admin_tbl || !check.rows[0]?.img_tbl || !check.rows[0]?.news_tbl) {
         try {
           await pool.query(`
