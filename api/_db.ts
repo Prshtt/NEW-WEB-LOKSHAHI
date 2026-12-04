@@ -49,7 +49,7 @@ export function getPgPool(): Pool | null {
         connectionString: connStr,
         max: 3,
         connectionTimeoutMillis: 15000,
-        ...(isLocal ? {} : { ssl: { rejectUnauthorized: false, checkServerIdentity: () => undefined } }),
+        ...(isLocal ? {} : { ssl: { rejectUnauthorized: false } }),
       };
     } else {
       const host = process.env.SQL_HOST;
