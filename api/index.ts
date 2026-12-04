@@ -7,6 +7,7 @@ import {
   type VercelRequest,
   type VercelResponse,
   getPgPool,
+  isPgConfigured,
   ensureVercelSchema,
   verifyPassword,
   hashPassword,
