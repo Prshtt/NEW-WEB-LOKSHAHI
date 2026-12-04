@@ -108,6 +108,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     res.setHeader('Expires', '0');
   }
 
+  // Early diagnostic — no pool needed
+  if (routePath === '/db-check' && method === 'GET') {
+    return res.status(200).json({
+      has_DATABASE_URL: !!process.env.DATABASE_URL,
+      has_POSTGRES_URL: !!process.env.POSTGRES_URL,
+      has_POSTGRES_HOST: !!process.env.POSTGRES_HOST,
+      has_SQL_HOST: !!process.env.SQL_HOST,
+      pool_configured: isPgConfigured(),
+      NODE_ENV: process.env.NODE_ENV,
+    });
+  }
+
   const pool = getPgPool();
   if (!pool) {
     const handled = await proxyToBackendIfConfigured(req, res, routePath);
