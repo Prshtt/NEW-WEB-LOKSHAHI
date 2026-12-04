@@ -87,7 +87,7 @@ export function getPgPool(): Pool | null {
 
 export async function ensureVercelSchema(pool: Pool): Promise<void> {
   if (!global._vercelSchemaReady) {
-    global._vercelSchemaReady = (async () => {
+    const p = (async () => {
       const check = await pool.query(`
         SELECT
           to_regclass('public.admin_users') AS admin_tbl,
@@ -207,6 +207,12 @@ export async function ensureVercelSchema(pool: Pool): Promise<void> {
         );
       }
     })();
+    // If schema init fails, clear the cache so the next request retries instead of
+    // permanently blocking all DB operations on this instance with a rejected Promise.
+    global._vercelSchemaReady = p.catch((err) => {
+      global._vercelSchemaReady = undefined;
+      throw err;
+    });
   }
   return global._vercelSchemaReady;
 }
