@@ -128,6 +128,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       has_POSTGRES_HOST: !!process.env.POSTGRES_HOST,
       has_SQL_HOST: !!process.env.SQL_HOST,
       has_PRISMA_URL: !!process.env.POSTGRES_PRISMA_URL,
+      has_NON_POOLING_URL: !!process.env.POSTGRES_URL_NON_POOLING,
       pool_configured: isPgConfigured(),
       pool_created: !!testPool,
       db_query_ok: dbOk,

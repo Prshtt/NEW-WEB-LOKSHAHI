@@ -24,6 +24,7 @@ declare global {
 
 export function isPgConfigured(): boolean {
   return Boolean(
+    process.env.POSTGRES_URL_NON_POOLING ||
     process.env.DATABASE_URL ||
     process.env.POSTGRES_URL ||
     (process.env.SQL_HOST && process.env.SQL_USER)
@@ -33,7 +34,10 @@ export function isPgConfigured(): boolean {
 export function getPgPool(): Pool | null {
   if (!isPgConfigured()) return null;
   if (!global._vercelPgPool) {
-    const connStr = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+    // Prefer non-pooling URL for serverless (avoids pgbouncer parameter issues)
+    const connStr = process.env.POSTGRES_URL_NON_POOLING ||
+                    process.env.DATABASE_URL ||
+                    process.env.POSTGRES_URL;
     let config: PoolConfig;
 
     if (connStr) {
@@ -41,14 +45,10 @@ export function getPgPool(): Pool | null {
         connStr.includes('localhost') ||
         connStr.includes('127.0.0.1') ||
         connStr.includes('sslmode=disable');
-      let cleanConnStr = connStr;
-      if (!isLocal) {
-        cleanConnStr = connStr.replace(/[?&]sslmode=[^&]+/g, '');
-      }
       config = {
-        connectionString: cleanConnStr,
-        max: 5,
-        connectionTimeoutMillis: 12000,
+        connectionString: connStr,
+        max: 3,
+        connectionTimeoutMillis: 15000,
         ...(isLocal ? {} : { ssl: { rejectUnauthorized: false, checkServerIdentity: () => undefined } }),
       };
     } else {
