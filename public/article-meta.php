@@ -70,15 +70,23 @@ if (!empty($slug)) {
 
 // Embedded Fallback Articles (ensures instant metadata even on fresh installations)
 $fallbackArticles = [
-    'maharashtra-cabinet-major-infrastructure-decisions' => [
-        'title_mr' => 'महाराष्ट्र मंत्रिमंडळाचे मोठे निर्णय: राज्यातील महत्त्वाच्या पायाभूत विकास प्रकल्पांना मंजुरी',
-        'title_en' => 'Maharashtra Cabinet Approves Major Infrastructure and Agri Projects Worth ₹15,000 Crore',
-        'description_mr' => 'मंत्रिमंडळाच्या बैठकीत शेतकरी आणि ग्रामीण भागातील रस्ते विकासासाठी तब्बल १५,००० कोटी रुपयांच्या निधीला मंजुरी देण्यात आली आहे.',
-        'description_en' => 'Key decisions taken for farmers and rural road connectivity in the cabinet meeting.',
-        'featured_image' => 'https://images.unsplash.com/photo-1541872703-74c5e44368f9?auto=format&fit=crop&w=1200&q=80',
-        'slug' => 'maharashtra-cabinet-major-infrastructure-decisions',
+    'murti-baramati-burglary-case-cracked-police-arrest' => [
+        'title_mr' => 'मुर्टीतील घरफोडीचा पर्दाफाश! वडगाव निंबाळकर पोलिसांची धडाकेबाज कारवाई; तीन आरोपी अटकेत!',
+        'title_en' => 'Murti Burglary Case Cracked! Wadgaon Nimbalkar Police Arrest Three Accused in Major Operation',
+        'description_mr' => 'सीसीटीव्ही फुटेज आणि गोपनीय माहितीच्या आधारे पोलिसांचा तपास; ५१ हजार ३०० रुपयांचा चोरीचा मुद्देमाल जप्त.',
+        'description_en' => 'Wadgaon Nimbalkar police successfully cracked the burglary case in Murti, Baramati, arresting three suspects and recovering stolen property worth Rs 51,300.',
+        'featured_image' => 'https://www.lokshahilivenews.com/assets/aistudio/WhatsApp_Image_2026-12-04_at_2.39.50_PM_e3e15c14.jpeg',
+        'slug' => 'murti-baramati-burglary-case-cracked-police-arrest',
     ],
-    'maharashtra-cabinet-major-infrastructure-approval' => [
+    'baramati-power-marathon-tribute-ajit-pawar' => [
+        'title_mr' => 'दिवंगत अजितदादांच्या स्मृतींना अभिवादन; हजारो धावपटूंच्या सहभागाने बारामती पॉवर मॅरेथॉन उत्साहात संपन्न!',
+        'title_en' => 'Baramati Power Marathon: Thousands of Runners Pay Tribute to Late Ajit Pawar at the 4th Edition',
+        'description_mr' => 'सुनेत्रा पवार आणि कृषिमंत्री दत्तात्रय भरणे यांच्या उपस्थितीत हिरवा झेंडा दाखवून शुभारंभ; ४२ आणि २१ किलोमीटरसह फन रनला जोरदार प्रतिसाद.',
+        'description_en' => 'Thousands of runners participated in the 4th Baramati Power Marathon dedicated to late Ajit Pawar.',
+        'featured_image' => 'https://www.lokshahilivenews.com/assets/aistudio/WhatsApp_Image_2026-11-29_at_3.58.33_PM_cdabdd00.jpeg',
+        'slug' => 'baramati-power-marathon-tribute-ajit-pawar',
+    ],
+    'maharashtra-cabinet-major-infrastructure-decisions' => [
         'title_mr' => 'महाराष्ट्र मंत्रिमंडळाचे मोठे निर्णय: राज्यातील महत्त्वाच्या पायाभूत विकास प्रकल्पांना मंजुरी',
         'title_en' => 'Maharashtra Cabinet Approves Major Infrastructure and Agri Projects Worth ₹15,000 Crore',
         'description_mr' => 'मंत्रिमंडळाच्या बैठकीत शेतकरी आणि ग्रामीण भागातील रस्ते विकासासाठी तब्बल १५,००० कोटी रुपयांच्या निधीला मंजुरी देण्यात आली आहे.',
@@ -93,30 +101,6 @@ $fallbackArticles = [
         'description_en' => 'Swargate to Katraj underground metro corridor construction work begins in top gear.',
         'featured_image' => 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=1200&q=80',
         'slug' => 'pune-metro-phase-three-expansion-approved',
-    ],
-    'baramati-agritech-summit-farmer-innovations' => [
-        'title_mr' => 'बारामतीमध्ये भव्य कृषी तंत्रज्ञान प्रदर्शन; आधुनिक ठिबक सिंचन आणि ड्रोन तंत्रज्ञानाने वेधले लक्ष',
-        'title_en' => 'Baramati Hosts Grand Agri-Tech Summit Showcasing Drone Spraying and Smart Drip Systems',
-        'description_mr' => 'राज्यभरातील हजारो शेतकऱ्यांची उपस्थिती, कमी पाण्यात जास्त उत्पादनाचे आधुनिक तंत्रज्ञान.',
-        'description_en' => 'Thousands of farmers gather at Baramati to witness next-generation farming technologies.',
-        'featured_image' => 'https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=1200&q=80',
-        'slug' => 'baramati-agritech-summit-farmer-innovations',
-    ],
-    'nashik-onion-market-prices-stabilize-export' => [
-        'title_mr' => 'नाशिक लासलगाव बाजार समितीत कांद्याचे भाव स्थिर; निर्यात अनुदान वाढवण्याची शेतकऱ्यांची मागणी',
-        'title_en' => 'Nashik Lasalgaon APMC Onion Prices Hold Steady as Export Subsidies Demanded',
-        'description_mr' => 'लासलगाव बाजार समितीत कांद्याची आवक वाढली असून भावात स्थिरता दिसून येत आहे.',
-        'description_en' => 'Onion arrivals in Lasalgaon market see stability with steady auction prices.',
-        'featured_image' => 'https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=1200&q=80',
-        'slug' => 'nashik-onion-market-prices-stabilize-export',
-    ],
-    'maharashtra-irrigation-projects-accelerated-12000-crore-funds-approved' => [
-        'title_mr' => 'महाराष्ट्र सिंचन प्रकल्पांना नवसंजीवनी: १२,००० कोटींचा विशेष निधी मंजूर',
-        'title_en' => 'Maharashtra Irrigation Projects Accelerated: 12,000 Crore Funds Approved',
-        'description_mr' => 'राज्यातील दुष्काळग्रस्त भागातील रखडलेले प्रकल्प वेळेत पूर्ण करण्यासाठी शासनाचा मोठा निर्णय.',
-        'description_en' => 'Government sanctions 12000 crore funds for completing pending water irrigation projects.',
-        'featured_image' => 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=80',
-        'slug' => 'maharashtra-irrigation-projects-accelerated-12000-crore-funds-approved',
     ],
 ];
 
